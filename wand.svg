@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 300" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <title>月牙与星芒魔法棒</title>
+  <defs>
+    <linearGradient id="brass">
+      <stop stop-color="#673013"/>
+      <stop offset=".12" stop-color="#e9a646"/>
+      <stop offset=".29" stop-color="#fff9ce"/>
+      <stop offset=".47" stop-color="#f9c06a"/>
+      <stop offset=".68" stop-color="#a95a17"/>
+      <stop offset=".82" stop-color="#68300f"/>
+      <stop offset="1" stop-color="#ffd881"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2=".38" y2="1">
+      <stop stop-color="#a95514"/>
+      <stop offset=".14" stop-color="#ffc968"/>
+      <stop offset=".3" stop-color="#fffcd3"/>
+      <stop offset=".5" stop-color="#f9b64d"/>
+      <stop offset=".71" stop-color="#9e5017"/>
+      <stop offset=".88" stop-color="#ffe8a6"/>
+      <stop offset="1" stop-color="#bd6116"/>
+    </linearGradient>
+    <linearGradient id="enamel">
+      <stop stop-color="#33134d"/>
+      <stop offset=".3" stop-color="#c188f5"/>
+      <stop offset=".54" stop-color="#7945b8"/>
+      <stop offset=".84" stop-color="#2a113f"/>
+      <stop offset="1" stop-color="#bb8ded"/>
+    </linearGradient>
+    <radialGradient id="sea" cx=".56" cy=".82" r=".75">
+      <stop stop-color="#fce9ff"/>
+      <stop offset=".27" stop-color="#d998ff"/>
+      <stop offset=".7" stop-color="#8741c6"/>
+      <stop offset="1" stop-color="#3d145d"/>
+    </radialGradient>
+    <radialGradient id="starlight">
+      <stop stop-color="#fff"/>
+      <stop offset=".48" stop-color="#fffee9"/>
+      <stop offset=".82" stop-color="#fff3a5"/>
+      <stop offset="1" stop-color="#ffd463"/>
+    </radialGradient>
+    <g id="crystal">
+      <path d="M0-12C-3-7-8-2-8 3A8 8 0 0 0 8 3C8-2 3-7 0-12Z" fill="url(#sea)" stroke="#71360e" stroke-width="3.6"/>
+      <path d="M0-12C-3-7-8-2-8 3A8 8 0 0 0 8 3C8-2 3-7 0-12Z" stroke="url(#gold)" stroke-width="2"/>
+      <path d="M0-10-6 2-1-1 3 6 6 1Z" fill="#f3deff" opacity=".35"/>
+      <path d="M-1-6-5 2-2 0Z" fill="#fffeec"/>
+    </g>
+    <g id="vine">
+      <path d="M47 106C42 93 26 101 25 90S38 81 37 87C36 91 32 90 31 88" stroke="#67300c" stroke-width="5"/>
+      <path d="M47 106C42 93 26 101 25 90S38 81 37 87C36 91 32 90 31 88" stroke="url(#gold)" stroke-width="3.3"/>
+      <path d="M46 101C28 95 19 102 11 78C21 87 32 78 40 98Z" fill="url(#enamel)" stroke="url(#gold)" stroke-width="2.5"/>
+      <path d="M14 82C24 93 34 86 45 102M23 87Q29 94 35 94M28 86 34 91" stroke="#f7cc7f" stroke-width="1.2"/>
+      <path d="M49 107C37 82 23 103 14 101C28 114 37 96 49 107Z" fill="url(#gold)" stroke="#f8c471" stroke-width=".7"/>
+    </g>
+    <g id="band">
+      <rect x="39" y="-3" width="22" height="6" rx="3" fill="url(#brass)" stroke="#6e310f"/>
+      <path d="M41-1.4H58" stroke="#ffe9a5" stroke-width="1.2"/>
+    </g>
+    <g id="coil">
+      <path d="M42 0Q50 0 58-7" stroke="#773a11" stroke-width="5"/>
+      <path d="M42 0Q50 0 58-7" stroke="url(#brass)" stroke-width="3.5"/>
+      <path d="M42-1Q50-1 58-8" stroke="#fff1b2"/>
+    </g>
+  </defs>
+
+  <!-- Tapered shaft, chased grip and suspended drop. -->
+  <path d="M47 276H53V287H47Z" fill="url(#brass)"/>
+  <use xlink:href="#crystal" transform="translate(50 290) scale(.72)"/>
+  <path d="M42 100H58Q53 141 57 198L59 255Q65 270 50 280Q35 270 41 255L43 198Q47 141 42 100Z" fill="url(#brass)" stroke="#f2bb68" stroke-width="1.2"/>
+  <path d="M49 106Q50 156 48 198" stroke="#fff1be" stroke-width="1.3"/>
+  <path d="M42 199Q38 214 43 229Q46 239 41 259H59Q54 239 57 229Q62 214 58 199Z" fill="url(#enamel)" stroke="#f3bb60" stroke-width="1.6"/>
+  <use xlink:href="#coil" y="213"/>
+  <use xlink:href="#coil" y="225"/>
+  <use xlink:href="#coil" y="237"/>
+  <use xlink:href="#coil" y="249"/>
+  <use xlink:href="#band" y="200"/>
+  <use xlink:href="#band" y="257"/>
+  <use xlink:href="#crystal" transform="translate(50 268) scale(.78)"/>
+  <path d="M43 197Q48 182 50 163Q52 182 57 197Z" fill="url(#brass)" stroke="#ffcf77"/>
+  <path d="M50 181L54 191 50 198 46 191Z" fill="url(#sea)" stroke="#ffd980"/>
+  <path d="M40 102L60 102L50 140Z" fill="url(#brass)" stroke="#efae4e"/>
+  <use xlink:href="#band" y="109"/>
+  <use xlink:href="#band" y="116" transform="translate(10 0) scale(.8 1)"/>
+
+  <!-- Sculpted crescent. The four-pointed star sits on the drag anchor. -->
+  <path d="M59 10C-2 2-4 91 52 86Q75 85 87 61C48 97-7 31 59 10Z" fill="url(#gold)" stroke="#ffe3a1" stroke-width="1.7"/>
+  <path d="M52 11C10 18 12 69 47 78Q64 82 78 71C47 96 8 64 19 34Q26 14 52 11Z" fill="#a5490c" opacity=".64"/>
+  <path d="M48 11C7 18 6 65 38 79M34 63C42 75 65 83 82 67" stroke="#fff6ca" stroke-width="1.7"/>
+  <path d="M19 28Q30 39 22 60Q11 47 19 28Z" fill="url(#enamel)" stroke="#ffe3a1" stroke-width="1.6"/>
+  <path d="M19 30Q20 45 22 57" stroke="#ffe0a0"/>
+  <use xlink:href="#vine"/>
+  <use xlink:href="#vine" transform="translate(100 0) scale(-1 1)"/>
+  <use xlink:href="#crystal" transform="translate(50 92) scale(1.12)"/>
+  <path d="M37 33L50 41 67 31 58 48 67 64 50 56 39 60 43 48Z" fill="url(#gold)" stroke="#ffdd87"/>
+  <path d="M50 22C54 40 55 43 80 48C55 53 54 56 50 66C47 56 46 53 33 48C46 43 47 40 50 22Z" fill="url(#starlight)" stroke="#ffda72" stroke-width="2"/>
+  <path d="M50 24V64M35 48H71" stroke="#fffef5" stroke-width="1.4"/>
+  <path d="M76 9L78 17 84 19 78 21 76 29 74 21 68 19 74 17Z" fill="#fff1bc"/>
+  <circle cx="87" cy="34" r="2.5" fill="#fff1bc"/>
+</svg>
