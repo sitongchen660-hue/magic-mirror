@@ -1,0 +1,161 @@
+/* 实拍与对话共用一张画面，镜头旁边是可以逐幕点播的星轨。 */
+#demo {
+  --reel-ink: #f3e6ce;
+  --reel-gold: #e6c187;
+  --reel-muted: #bdaecf;
+  --reel-rule: rgba(208, 177, 129, .27);
+  padding-top: clamp(32px, 5vw, 72px);
+  scroll-margin-top: 0;
+}
+.screening-heading {
+  display: flex; align-items: baseline; flex-wrap: wrap;
+  justify-content: space-between; gap: 10px 24px; margin-bottom: clamp(28px, 4vw, 48px);
+}
+.screening-heading h2 {
+  color: var(--reel-ink); font: 500 clamp(28px, 4vw, 44px)/1.32 var(--font-serif);
+  letter-spacing: .06em;
+}
+.screening-heading p, .reel-note, #playNotice, .reel-index > p {
+  font-size: 13px; color: var(--reel-muted); line-height: 1.75;
+}
+.screening-heading time { color: var(--reel-gold); letter-spacing: .05em; }
+.screening {
+  display: grid; grid-template-columns: minmax(0, 34fr) minmax(0, 45fr) minmax(145px, 16fr);
+  grid-template-areas: "film words chapters"; gap: clamp(28px, 4.5vw, 68px); align-items: center;
+  margin-bottom: clamp(36px, 5vw, 64px);
+}
+.reel {
+  grid-area: film; position: relative; justify-self: center; width: min(96%, 38vh, 360px);
+  width: min(96%, max(240px, 38svh), 360px);
+  isolation: isolate; box-shadow: 0 18px 55px #0007;
+}
+.reel::before {
+  content: ""; position: absolute; z-index: -1; inset: -7px;
+  border: 1px solid var(--reel-rule); outline: 1px solid var(--reel-rule); outline-offset: -6px;
+}
+.reel::after {
+  content: ""; position: absolute; inset: -7px; pointer-events: none;
+  --corner: linear-gradient(var(--reel-gold) 0 0);
+  background:
+    var(--corner) left top, var(--corner) left bottom, var(--corner) right top, var(--corner) right bottom,
+    var(--corner) left top, var(--corner) left bottom, var(--corner) right top, var(--corner) right bottom;
+  background-size: 14px 1px, 14px 1px, 14px 1px, 14px 1px, 1px 14px, 1px 14px, 1px 14px, 1px 14px;
+  background-repeat: no-repeat;
+}
+#demoVideo { display: block; width: 100%; height: auto; aspect-ratio: 544 / 960; background: #0a0411; }
+.reel-dialogue { grid-area: words; }
+#sceneHeading {
+  display: flex; align-items: center; gap: 20px; margin-bottom: 28px;
+  color: var(--reel-gold); font: 500 16px/1.65 var(--font-serif); letter-spacing: .14em;
+}
+#sceneHeading::after {
+  content: ""; height: 1px; flex: 1;
+  background: linear-gradient(90deg, var(--reel-rule), transparent);
+}
+.reel-question, .reel-answer {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: baseline;
+  line-height: 1.8; text-wrap: pretty;
+}
+.reel-question { color: #d2c3e4; font-size: 16px; }
+.reel-answer { color: var(--reel-ink); font: 500 clamp(19px, 1.72vw, 23px)/1.78 var(--font-serif); margin-top: 12px; }
+.reel-answer + .reel-question { margin-top: 18px; }
+.reel-lines b { font: 400 13px/1.6 var(--font-sans); letter-spacing: .12em; color: var(--reel-muted); }
+.reel-answer b { color: var(--reel-gold); }
+.reel-note { margin: 20px 0 0 48px; }
+#sceneText .reel-note { border-top: 1px solid var(--reel-rule); padding-top: 12px; }
+#sceneText .reel-lines:has(.reel-answer + .reel-question) .reel-answer { font-size: 17px; margin-top: 5px; }
+#playNotice { margin-top: 18px; color: var(--reel-gold); }
+.reel-index { grid-area: chapters; min-width: 0; }
+.reel-index > p { margin: 0 0 10px 29px; letter-spacing: .18em; }
+#chips { display: flex; flex-direction: column; position: relative; }
+.reel-chapter {
+  display: flex; align-items: center; gap: 14px; color: #d9cce9; position: relative;
+  min-height: clamp(42px, 5.5vh, 56px); white-space: nowrap; font-size: 15px;
+}
+.reel-chapter:hover, .reel-chapter[aria-current], #scriptList .is-active .reel-chapter {
+  color: var(--reel-gold);
+}
+.reel-time { font-size: 13px; letter-spacing: .04em; font-variant-numeric: tabular-nums; opacity: .84; }
+#chips .reel-chapter:focus-visible { outline-offset: -2px; }
+#chips .reel-chapter::before {
+  content: ""; width: 14px; height: 14px; background: var(--reel-muted);
+  transform: rotate(45deg) scale(.32); transition: transform .3s; flex: none;
+}
+#chips .reel-chapter[aria-current]::before {
+  transform: none; background: #ffdd9c;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+}
+#chips .reel-chapter:not(:last-child)::after {
+  content: ""; position: absolute; left: 6.5px; top: calc(50% + 8px);
+  width: 1px; height: calc(100% - 16px); background: var(--reel-rule);
+}
+#chips .reel-chapter.is-past::before, #chips .reel-chapter.is-past::after,
+#chips .reel-chapter:hover::before { background: var(--reel-gold); }
+.reel-pages { border-top: 1px solid var(--reel-rule); }
+.reel-pages:last-child { border-bottom: 1px solid var(--reel-rule); }
+.reel-pages summary {
+  display: flex; align-items: center; gap: 16px; cursor: pointer; list-style: none;
+  padding: 20px 0; color: var(--reel-ink); font: 500 19px/1.5 var(--font-serif); letter-spacing: .06em;
+}
+.reel-pages summary::-webkit-details-marker { display: none; }
+.reel-pages summary span { margin-left: auto; color: var(--reel-muted); font: 400 13px/1.5 var(--font-sans); }
+.reel-pages summary::after { content: "+"; width: 1em; color: var(--reel-gold); text-align: center; }
+.reel-pages[open] summary::after { content: "−"; }
+#scriptList li {
+  display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 24px;
+  padding: 24px 0; border-top: 1px solid #fff1; align-items: start;
+}
+#scriptList .reel-chapter { min-height: 44px; margin-top: -8px; }
+#scriptList .reel-chapter::before { content: ""; border: 5px solid transparent; border-left: 7px solid var(--reel-gold); }
+#scriptList .reel-answer, #scriptList .reel-question { font: 400 15px/1.85 var(--font-sans); }
+#scriptList .reel-answer { margin-top: 6px; }
+#scriptList .reel-note { margin-top: 10px; }
+.reel-stills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+#demo .shot-btn { display: block; width: 100%; cursor: zoom-in; }
+#demo .shot-btn img { display: block; width: 100%; height: auto; }
+.reel-stills figcaption, .reel-footnote { color: #d9cce9; font-size: 14px; line-height: 1.9; margin-top: 18px; }
+.reel-stills strong { color: var(--reel-ink); font-weight: 500; }
+.reel-footnote { padding-bottom: 28px; color: var(--reel-muted); }
+
+/* 横向目录保留原生触屏滚动和键盘焦点，选中时只把该幕移入视野。 */
+@media (max-width: 959px) {
+  .screening {
+    grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+    grid-template-areas: "film chapters" "film words"; gap: 26px 40px;
+    grid-template-rows: auto 1fr; align-items: start;
+  }
+  .reel { align-self: start; }
+  .reel-index > p { margin: 0 0 8px; font-size: 12px; }
+  #chips {
+    flex-direction: row; overflow-x: auto; scrollbar-width: thin;
+    scrollbar-color: var(--reel-rule) transparent; padding-bottom: 5px; overscroll-behavior-inline: contain;
+  }
+  #chips .reel-chapter { width: clamp(88px, 27%, 116px); flex: none; flex-direction: column; gap: 1px; padding-top: 4px; }
+  #chips .reel-chapter:not(:last-child)::after {
+    left: calc(50% + 8px); top: 10.5px; width: calc(100% - 16px); height: 1px;
+  }
+  #chips .reel-time { order: 1; font-size: 12px; }
+  #chips .reel-name { margin-top: 3px; }
+  #sceneHeading { margin-bottom: 14px; }
+  .reel-answer { font-size: 18px; }
+}
+@media (max-width: 679px) {
+  .screening {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto;
+    grid-template-areas: "film" "chapters" "words"; gap: 22px;
+  }
+  .reel { width: min(88%, 31vh, 300px); width: min(88%, max(196px, 31svh), 300px); }
+  .reel-index > p { margin-top: 4px; }
+  .reel-dialogue { min-height: 200px; }
+  .reel-question, .reel-answer { grid-template-columns: 32px minmax(0, 1fr); gap: 8px; }
+  .reel-note { margin-left: 40px; }
+  #scriptList li { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 18px 0; }
+  .reel-stills { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #chips .reel-chapter::before { transition: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.effects-off) #sceneText .reel-lines { animation: reel-ink-in .38s ease-out; }
+  @keyframes reel-ink-in { from { opacity: .3; transform: translateY(4px); } }
+}

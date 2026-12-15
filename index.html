@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>魔镜魔镜 · 陈思彤的课程 Vibe Coding 作品</title>
+<meta name="description" content="陈思彤的科学可视化课程作品：借助 Vibe Coding，把童话中的魔镜做成可以聊天的交互装置，探索整理仪容时的陪伴、建议与鼓励。">
+<meta name="theme-color" content="#160e25">
+<meta property="og:type" content="website">
+<meta property="og:title" content="魔镜魔镜 · 陈思彤的课程 Vibe Coding 作品">
+<meta property="og:description" content="拖动魔法棒，唤醒一面能陪你聊天的镜子。看陈思彤和室友在宿舍装出实体魔镜，再翻翻她的 Vibe Coding 手记。">
+<meta property="og:image" content="assets/demo-poster.jpg">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='9' y='4' width='46' height='56' rx='6' fill='%23151318' stroke='%23d9ab55' stroke-width='3'/%3E%3Cellipse cx='32' cy='33' rx='11' ry='15' fill='%23e9e4ef'/%3E%3Cellipse cx='27' cy='31' rx='2.6' ry='1.5' fill='%23151318'/%3E%3Cellipse cx='37' cy='31' rx='2.6' ry='1.5' fill='%23151318'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="assets/lake.webp" media="(aspect-ratio > 1/1)">
+<link rel="preload" as="image" href="assets/lake-portrait.webp" media="(max-aspect-ratio: 1/1)">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="experience.css">
+<link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="storybook.css">
+<link rel="stylesheet" href="play.css">
+<link rel="stylesheet" href="journal.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true" width="0" height="0">
+  <defs>
+    <!-- Map the blue shadows of decorative artwork to violet. Retain the warm lanterns and gilding. -->
+    <filter id="violetNight" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feColorMatrix in="SourceGraphic" result="cool" values="
+        1 0 0 0 0
+        0 1 0 0 0
+        0 0 1 0 0
+        -12 0 12 1 0"/>
+      <feColorMatrix in="SourceGraphic" result="amethyst" values="
+        .07 .34 .66 0 0
+        .44 .59 -.09 0 0
+        -.59 .24 1.45 0 0
+        0 0 0 1 0"/>
+      <feComposite in="amethyst" in2="cool" operator="in"/>
+      <feComposite in2="SourceGraphic" operator="over"/>
+    </filter>
+    <symbol id="glint" viewBox="-10 -12 20 24">
+      <path fill="currentColor" d="M0-12 Q1-1.5 10 0 Q1 1.5 0 12 Q-1 1.5-10 0 Q-1-1.5 0-12"/>
+    </symbol>
+    <symbol id="sprig" viewBox="0 0 115 32">
+      <g stroke="currentColor" stroke-linecap="round" stroke-width="1" fill="none">
+        <path d="M2 20C36 28 70 0 111 19M36 20Q56 18 66 25M50 16Q66 12 72 5M75 12Q90 9 96 13"/>
+        <path fill="currentColor" stroke="none" d="M26 21Q22 15 12 16Q20 21 26 21M44 18Q35 10 26 11Q30 17 44 18M54 15Q47 14 44 6Q49 7 54 15M56 21Q43 28 39 26Q47 20 56 21M61 13Q64 6 77 2Q72 10 61 13M78 13Q94 15 97 24Q87 23 78 13"/>
+      </g>
+      <g fill="currentColor"><circle cx="7" cy="16" r="1.6"/><circle cx="34" cy="8" r="1.3"/><circle cx="69" cy="26" r="2"/><circle cx="104" cy="22" r="1.1"/></g>
+    </symbol>
+    <symbol id="moon" viewBox="0 0 36 36">
+      <path d="M29 24A14 14 0 0 1 12 5a14.5 14.5 0 1 0 17 19Z" fill="currentColor"/>
+      <use href="#glint" width="13" height="16" x="16" y="5"/><use href="#glint" width="5" height="6" x="29" y="1"/>
+    </symbol>
+  </defs>
+</svg>
+
+<dialog class="storybook" id="storybook" aria-labelledby="storyTitle" aria-describedby="storyDescription">
+  <div class="story-landscape" aria-hidden="true"></div>
+  <div class="story-tools">
+    <button id="storySound" type="button" aria-pressed="true" aria-label="开场音效">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" aria-hidden="true">
+        <path d="M3 10h3l5-5v14l-5-5H3Z" stroke-linejoin="round"/>
+        <path class="tone-on" d="M15 8.5Q18 12 15 15.5M18 5Q24 12 18 19"/>
+        <path class="tone-off" d="m16 10 5 5m0-5-5 5"/>
+      </svg>
+    </button>
+    <button class="story-skip" id="storySkip" type="button">跳过序幕<span aria-hidden="true">⟶</span></button>
+  </div>
+  <header class="story-name">
+    <h1 id="storyTitle">
+      <svg aria-hidden="true"><use href="#sprig"/></svg>魔镜魔镜<svg aria-hidden="true"><use href="#sprig"/></svg>
+    </h1>
+    <p lang="en">Magic Mirror</p>
+  </header>
+  <div class="spell-stage">
+    <button type="button" id="storyGlass" aria-label="轻触镜面，唤醒魔镜">
+      <img src="assets/looking-glass.webp" width="780" height="1170" draggable="false" fetchpriority="high" alt="">
+      <span class="glass-light"></span>
+      <svg class="spirit" viewBox="0 0 200 260" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round">
+        <g class="constellation" stroke-width=".6">
+          <ellipse cx="100" cy="130" rx="93" ry="124" stroke-dasharray="1 7" opacity=".55"/>
+          <path d="M31 72Q100-27 169 72M33 192Q100 290 167 192" opacity=".45"/>
+          <path d="M50 55Q100 111 150 55M66 66Q100 81 134 66" opacity=".8"/>
+          <g stroke="none" fill="currentColor">
+            <circle cx="50" cy="55" r="2"/><circle cx="150" cy="55" r="2"/>
+            <circle cx="67" cy="69" r="1.8"/><circle cx="133" cy="69" r="1.8"/>
+            <circle cx="100" cy="42" r="2"/><circle cx="100" cy="105" r="1.4"/>
+            <use href="#glint" x="86" y="57" width="28" height="44"/>
+            <use href="#glint" x="95" y="203" width="10" height="16"/>
+            <use href="#glint" x="30" y="153" width="8" height="12"/>
+            <use href="#glint" x="162" y="153" width="8" height="12"/>
+          </g>
+        </g>
+        <g class="sleep-eyes" stroke-width="2.4">
+          <path d="M42 126q15 17 36 2m80-2q-15 17-36 2"/>
+          <path d="m47 131-6 3m13-1-4 5m11-4-1 5m93-8 6 3m-13-1 4 5m-11-4 1 5" stroke-width="1.5"/>
+        </g>
+        <g class="open-eyes">
+          <path d="M41 130q16-22 38-1q-20 16-38 1M159 130q-16-22-38-1q20 16 38 1" stroke-width="2"/>
+          <g fill="currentColor"><circle cx="61" cy="129" r="7.5"/><circle cx="139" cy="129" r="7.5"/></g>
+          <g stroke="none" fill="#301244"><circle cx="63" cy="127" r="2.6"/><circle cx="141" cy="127" r="2.6"/></g>
+        </g>
+        <path class="smile" d="M89 167Q100 174 111 167" stroke-width="2"/>
+      </svg>
+    </button>
+    <svg class="spell-guide" aria-hidden="true" viewBox="0 0 200 110" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M194 104C138 51 61 139 10 13" stroke-dasharray="2 7" stroke-width="1.6"/>
+      <path d="M8 31L9 10L25 22" stroke-width="1.7"/>
+    </svg>
+    <button class="wand" id="storyEnter" type="button" aria-label="拖动魔法棒到镜面，或点按唤醒魔镜" aria-describedby="storyDescription" autofocus>
+      <span class="wand-art"><img src="assets/wand.svg" width="100" height="300" draggable="false" alt=""></span>
+    </button>
+  </div>
+  <div class="story-hint">
+    <svg aria-hidden="true"><use href="#glint"/></svg>
+    <p id="storyDescription" role="status">拖动魔法棒，唤醒魔镜</p>
+    <svg aria-hidden="true"><use href="#glint"/></svg>
+  </div>
+  <canvas id="spellDust" aria-hidden="true"></canvas>
+</dialog>
+<div class="reading-track" aria-hidden="true"><div id="readingProgress"></div></div>
+<a class="skip" href="#main">跳到正文</a>
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top"><svg width="31" height="31" aria-hidden="true"><use href="#moon"/></svg>魔镜魔镜</a>
+    <nav class="nav-links" id="navLinks" aria-label="页面导航">
+      <a href="#top">试玩魔镜</a>
+      <a href="#demo">作品实拍</a>
+      <a href="#motivation">创作缘起</a>
+      <a href="#process">Vibe Coding 手记</a>
+      <a href="#about">关于我</a>
+    </nav>
+    <button type="button" class="story-replay" id="storyReplay" data-replay><img src="assets/wand.svg" width="12" height="36" alt="">重玩序幕</button>
+    <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks">
+      <span class="sr-only">打开菜单</span>
+      <span class="nav-toggle-bars" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="projectTitle" data-persona="gentle">
+    <canvas class="hero-dust" id="mirrorDust" aria-hidden="true"></canvas>
+    <div class="container hero-grid">
+      <figure class="hero-figure">
+        <div class="mirror-stage" id="mirrorStage">
+          <svg class="firmament" viewBox="0 0 500 600" fill="none" aria-hidden="true">
+            <g stroke="currentColor" stroke-width=".85">
+              <ellipse cx="250" cy="300" rx="221" ry="259" opacity=".46"/>
+              <ellipse cx="250" cy="300" rx="209" ry="247" stroke-dasharray="1 6"/>
+              <path d="M8 300H54M446 300H492M47 112Q250-44 453 112M47 488Q250 644 453 488" opacity=".48"/>
+            </g>
+            <use href="#glint" x="17" y="281" width="24" height="38"/>
+            <use href="#glint" x="459" y="281" width="24" height="38"/>
+            <use href="#glint" x="30" y="143" width="14" height="18"/>
+            <use href="#glint" x="432" y="411" width="24" height="32"/>
+          </svg>
+          <button class="living-glass" id="mirrorWake" type="button" aria-label="轻触魔镜，看看它的真实模样" aria-pressed="false">
+            <span class="glass-front">
+              <img src="assets/looking-glass.webp" width="780" height="1170" alt="">
+              <span class="glass-light"></span>
+              <svg class="play-spirit" viewBox="0 0 200 260" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <g stroke-width=".7">
+                  <ellipse cx="100" cy="130" rx="93" ry="124" stroke-dasharray="1 7" opacity=".6"/>
+                  <path d="M31 72Q100-27 169 72M33 192Q100 290 167 192" opacity=".6"/>
+                  <path d="M50 55Q100 111 150 55M66 66Q100 81 134 66" opacity=".85"/>
+                  <g stroke="none" fill="currentColor">
+                    <circle cx="50" cy="55" r="2"/><circle cx="150" cy="55" r="2"/>
+                    <circle cx="67" cy="69" r="1.8"/><circle cx="133" cy="69" r="1.8"/>
+                    <circle cx="100" cy="42" r="2"/><circle cx="100" cy="103" r="1.4"/>
+                    <use href="#glint" x="95" y="203" width="10" height="16"/>
+                    <use href="#glint" x="30" y="153" width="8" height="12"/>
+                    <use href="#glint" x="162" y="153" width="8" height="12"/>
+                  </g>
+                </g>
+                <g stroke="none" fill="currentColor" class="sigils">
+                  <use href="#moon" class="sigil-gentle" x="82" y="55" width="36" height="36"/>
+                  <path class="sigil-sharp" d="M105 52 85 77H98L93 95 115 70H101Z"/>
+                  <path class="sigil-praise" d="M100 65C90 49 64 69 100 89C136 69 110 49 100 65Z"/>
+                </g>
+                <g class="mask-face">
+                  <g class="eye-brows" stroke-width="2.3"><path d="M40 113Q60 103 77 112M160 113Q140 103 123 112"/></g>
+                  <g class="eye-pair" stroke-width="2.25">
+                    <g class="eye"><path d="M40 125q14-18 38 0q-21 21-38 0Z M40 125l-5-5"/><circle class="iris" fill="currentColor" stroke="none" cx="60" cy="125" r="8"/><circle class="iris" fill="#3a1457" stroke="none" cx="62" cy="122" r="2.7"/></g>
+                    <g class="eye"><path d="M160 125q-14-18-38 0q21 21 38 0Z M160 125l5-5"/><circle class="iris" fill="currentColor" stroke="none" cx="140" cy="125" r="8"/><circle class="iris" fill="#3a1457" stroke="none" cx="142" cy="122" r="2.7"/></g>
+                  </g>
+                  <path class="cheeks" d="m47 146 4-5m4 6 4-5m82 0 4 5m4-6 4 5" stroke-width="2.5" stroke="#ffb3d3"/>
+                  <path class="lips" d="M87 165Q100 177 113 165Q100 174 87 165Z" stroke-width="2.4" fill="currentColor"/>
+                </g>
+              </svg>
+              <span class="glitter" aria-hidden="true"></span>
+            </span>
+            <img class="glass-back" src="assets/mirror.webp" width="822" height="1344" alt="在宿舍装好的实体魔镜，半透镜后是一张白色面具">
+          </button>
+        </div>
+        <figcaption><button type="button" id="flipGlass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 0 1 16-5l2 3m0-6v6h-6M21 13a9 9 0 0 1-16 5l-2-3m0 6v-6h6"/></svg><span>翻到实物</span></button></figcaption>
+      </figure>
+
+      <div class="conversation">
+        <h1 id="projectTitle" tabindex="-1" class="sr-only">魔镜魔镜 · 试着和它聊聊天</h1>
+        <div class="voices" role="group" aria-label="选择魔镜的性格">
+          <button type="button" data-voice="gentle" aria-pressed="true"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#moon"/></svg>温柔</button>
+          <button type="button" data-voice="sharp" aria-pressed="false"><svg viewBox="0 0 28 32" aria-hidden="true"><path d="M18 2 3 19h10l-3 11 15-18H15Z"/></svg>毒舌</button>
+          <button type="button" data-voice="praise" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9C8-5-10 13 16 28C42 13 24-5 16 9Z"/></svg>夸夸</button>
+          <button id="readAloud" aria-label="朗读回答" aria-pressed="false" type="button" title="朗读回答">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h3l5-5v14l-5-5H3Z"/><path class="on" d="M15 8.5Q18 12 15 15.5M18 5Q24 12 18 19"/><path class="muted" d="m16 10 5 5m0-5-5 5"/></svg>
+          </button>
+        </div>
+        <div class="talk" id="talk">
+          <p id="myWords">魔镜魔镜，听得到吗？</p>
+          <div class="reply-line">
+            <p id="answer" aria-live="polite" aria-atomic="true" class="greeting">听到啦。<br>今天，想聊点什么？</p>
+            <div id="matches" hidden role="list" aria-label="穿搭配色"></div>
+          </div>
+        </div>
+        <div class="choices" id="choices" role="group" aria-label="点一句试试"></div>
+        <form id="say" autocomplete="off">
+          <button id="speak" type="button" aria-label="语音输入" title="语音输入"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 10v1a7 7 0 0 0 14 0v-1m-7 8v4m-3 0h6"/></svg></button>
+          <input id="ask" aria-label="向魔镜提问" type="text" placeholder="对魔镜说点什么…" maxlength="240" enterkeyhint="send">
+          <button id="send" type="submit" aria-label="发送" title="发送"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 16-8-6 17-3-7-7-2Zm7 2 9-10"/></svg></button>
+        </form>
+        <div class="play-tools">
+          <button id="wear" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg>照镜配色</button>
+          <button id="memories" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>对话记录</button>
+          <button id="chatMode" type="button" aria-haspopup="dialog"><span>本地剧本</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+        </div>
+        <p id="playNote" role="status" hidden></p>
+        <a id="whyAnswer" href="#process" hidden>为什么我让魔镜不打分？翻看这次修改 ↘</a>
+      </div>
+    </div>
+    <a class="watch-all" href="#demo">看实体魔镜 · 04:33<svg width="18" height="23" viewBox="0 0 18 23" stroke="currentColor" fill="none" aria-hidden="true"><path d="M9 0v21m-7-7 7 7 7-7"/></svg></a>
+  </section>
+  <section class="section" id="demo" aria-labelledby="demo-title">
+    <div class="container">
+      <header class="screening-heading">
+        <div><p class="sec-kicker">陈思彤 · 中国科学技术大学科学可视化课程</p><h2 id="demo-title">宿舍里的四分半</h2></div>
+        <p><time datetime="2026-11-03">2026.11.03</time>　汇报彩排 · 原速实拍，未剪辑</p>
+      </header>
+
+      <p class="device-intro">我和室友在宿舍装了这面镜子。喊一声「魔镜魔镜」，一张脸就从烟雾里浮了出来。</p>
+      <div class="screening">
+        <div class="reel">
+          <video id="demoVideo" aria-label="我和实体魔镜的语音对话，4 分 33 秒" controls playsinline webkit-playsinline x5-playsinline preload="none" poster="assets/demo-poster.jpg" width="544" height="960">
+            <source src="assets/demo.mp4" type="video/mp4">
+            <a href="assets/demo.mp4">打开实拍视频</a>
+          </video>
+        </div>
+
+        <div class="reel-dialogue">
+          <h3 id="sceneHeading" aria-live="polite" aria-atomic="true"></h3>
+          <div id="sceneText"></div>
+          <p id="playNotice" role="status" hidden></p>
+        </div>
+
+        <div class="reel-index">
+          <p>选一幕听听</p>
+          <div id="chips" role="group" aria-label="实拍选段，选择一幕开始播放"></div>
+        </div>
+      </div>
+
+      <details class="reel-pages" id="script">
+        <summary>逐幕对话稿<span>共 11 幕</span></summary>
+        <ol id="scriptList"></ol>
+        <p class="reel-footnote">我按录音整理了这份对话稿，校正了同音错字。整理时，本地 Whisper 还是把「魔镜」听成了「摩镜」。这也是我在 v23.29 加入拼音匹配来识别唤醒词的原因。</p>
+      </details>
+      <details class="reel-pages">
+        <summary>镜面上的细节<span>界面与交互</span></summary>
+        <div class="reel-stills">
+          <figure>
+            <button class="shot-btn" type="button" data-lightbox="assets/ui-main.webp" aria-label="放大查看魔镜的天气卡">
+              <img src="assets/ui-main.webp" width="1000" height="640" loading="lazy" decoding="async" alt="左侧天气卡显示合肥当前 17 度和三日温度范围，右侧是面具的脸">
+            </button>
+            <figcaption><strong>问起天气，镜子左边才亮起来。</strong>魔镜这时才向腾讯天气查询。三天的温度条共用一把刻度尺，不读数字也能比较冷暖。</figcaption>
+          </figure>
+          <figure>
+            <button class="shot-btn" type="button" data-lightbox="assets/ui-thinking.webp" aria-label="放大查看魔镜思考时的烟雾">
+              <img src="assets/ui-thinking.webp" width="1000" height="640" loading="lazy" decoding="async" alt="思考时面具被烟雾笼罩，左侧是天气卡片">
+            </button>
+            <figcaption><strong>烟雾聚起来，它在想怎么回答。</strong>开口后，口型跟着声音动，字幕逐句出现。等它组织语言的几秒里，你能看见它还在回应。</figcaption>
+          </figure>
+        </div>
+        <p class="reel-footnote">喊「魔镜魔镜」、轻触镜面或注视它，都可以唤醒这张会眨眼的脸。它边想边说，能接着聊，也能随时被打断。除了天气，还能问时间、听头条热搜，或者用一句话在温柔、毒舌和夸夸三种性格之间切换。请它端详你时，它才会抓取一帧画面交给多模态模型，做描述、提建议。聊完，烟雾和脸一起散去。</p>
+      </details>
+    </div>
+  </section>
+  <section class="section" id="motivation" aria-labelledby="motivation-title">
+    <div class="container origins">
+      <div class="origin-copy reveal">
+        <p class="sec-kicker">创作缘起</p>
+        <h2 id="motivation-title">谁是世界上<br>最美丽的人？</h2>
+        <p>小时候读童话，我记得皇后总爱这样问魔镜。轮到我自己做一面魔镜时，我却想让它换个回答。</p>
+        <p>科学可视化课上，我们要复现一件影视作品里的装置。我在 YouTube 上看到了 <a href="#credits">Concept Bytes</a> 做的魔镜，就和室友一起动手，把半透镜、显示器和木框装到了一起。</p>
+        <p id="insight">早期版本的魔镜真的会给外貌打分。试过几次，我在 v23.6 撤掉了这个功能。站在镜子前，听它说一句「明天降温，加件白色高领打底」，比听到一个分数有用得多。</p>
+        <button type="button" class="line-link" data-chapter="1">听听它怎样回答皇后的问题 <span aria-hidden="true">↗</span></button>
+      </div>
+      <figure class="assembly reveal">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 440 430" role="img" aria-label="魔镜结构示意，从前往后是木框、2.6 毫米亚克力半透镜和 24.5 英寸竖屏" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="build-metal" x2=".85" y2="1">
+      <stop stop-color="#fce1a3"/><stop offset=".28" stop-color="#a16a35"/>
+      <stop offset=".57" stop-color="#f9d18a"/><stop offset=".8" stop-color="#b67d43"/><stop offset="1" stop-color="#ffe9b5"/>
+    </linearGradient>
+    <linearGradient id="build-reflection" x1=".15" y1="0" x2=".85" y2="1">
+      <stop stop-color="#c489ff" stop-opacity=".35"/><stop offset=".34" stop-color="#9264b0" stop-opacity=".19"/>
+      <stop offset=".58" stop-color="#b08ded" stop-opacity=".28"/><stop offset=".83" stop-color="#78529a" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#e8bfff" stop-opacity=".4"/>
+    </linearGradient>
+    <radialGradient id="build-panel" r=".62">
+      <stop stop-color="#492954"/><stop offset=".58" stop-color="#221631"/><stop offset="1" stop-color="#130a1c"/>
+    </radialGradient>
+    <pattern id="build-hatch" width="4" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 6 4 0" stroke="#fbd894" opacity=".43" stroke-width=".6"/>
+    </pattern>
+    <pattern id="build-scroll" width="52" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 6Q5 0 15 6T30 6T45 6Q49 9 52 6M13 5C12 8 9 11 6 9S5 4 7 5S9 7 7 7M28 7C28 4 25 1 22 3S21 8 23 7M40 6Q37 1 33 3" stroke="#e0ac62" stroke-width=".94"/>
+      <path d="M15 6Q10 0 6 4Q10 4 15 6M30 6Q23 12 18 8Q23 9 30 6M44 5Q49 0 50 4Q47 3 44 5" fill="#f5d896"/>
+      <path d="M39 2L43 6L39 10L35 6Z" fill="#deae6c"/><circle cx="39" cy="6" r="1.4" fill="#3f2051"/>
+    </pattern>
+    <g id="build-joint">
+      <path d="M0 -4L4 0 0 4 -4 0Z" fill="#281435" stroke="#ffdf9e"/>
+      <circle r="1.6" fill="#ddab5d"/>
+    </g>
+    <g id="build-pin" stroke="#e4bf80">
+      <circle r="3.2" fill="#160e24"/><circle r="1.1" fill="#ffe7b1" stroke="none"/>
+    </g>
+  </defs>
+
+  <!-- Dashed projection lines continue behind the three planes. -->
+  <g stroke="#dbb46e" stroke-width=".85" stroke-dasharray="4 5" opacity=".64">
+    <path d="M12 79.5L277 170M150 37.5L415 128M12 321.5L277 412M150 279.5L415 370"/>
+  </g>
+  <g class="build-screen">
+    <g transform="matrix(1 -.305 0 1 250 160)">
+      <path d="M0 0H138L148 6V248L138 242H0Z" fill="#2c1c3c" stroke="#b09361"/>
+      <path d="M138 0L148 6V248L138 242Z" fill="url(#build-hatch)" stroke="#dabc87"/>
+      <rect width="138" height="242" fill="#231734" stroke="#dfbc7d" stroke-width="1.4"/>
+      <rect x="5" y="5" width="128" height="232" fill="url(#build-panel)" stroke="#8f744d"/>
+      <path d="M8 34V8H32M130 208V234H106" stroke="#d1ac75" opacity=".65"/>
+      <circle cx="125" cy="239.5" r="1" fill="#d5aeff"/>
+      <!-- The actual mask has two eye slits and a rounded, unmarked chin. -->
+      <g stroke="#eadcc3" stroke-width="1.25">
+        <path fill="#ded1fa" fill-opacity=".27" fill-rule="evenodd" d="M45 78C49 73 90 73 94 78C105 92 102 138 93 149Q78 168 74 168H64Q59 168 45 149C36 137 34 91 45 78ZM46 107Q54 100 62 108Q54 113 46 107ZM76 108Q84 100 92 107Q84 113 76 108Z"/>
+        <path d="M46 107Q54 100 62 108Q54 113 46 107ZM76 108Q84 100 92 107Q84 113 76 108Z" fill="#100821" stroke-width=".8"/>
+        <path d="M63 164Q46 145 45 140L40 112L52 124ZM89 146L97 110L86 126L72 164Z" fill="url(#build-hatch)" stroke="none"/>
+        <path d="M43 100L55 94L65 104L69 131L73 104L84 94L96 100M44 114L59 124L66 151M94 114L79 124L72 151" stroke-width=".6" opacity=".46"/>
+      </g>
+    </g>
+  </g>
+  <g class="build-glass">
+    <g transform="matrix(1 -.305 0 1 137 122)">
+      <path d="M0 0H138V242H0Z" fill="url(#build-reflection)" stroke="#eaccff" stroke-width="1.4"/>
+      <path d="M138 0L141 2V244L138 242M141 244H3L0 242" stroke="#c09bdf"/>
+      <path d="M1 147L100 1H123L1 181ZM69 241L137 140V160L82 241Z" fill="#d8c1ff" opacity=".12"/>
+      <path d="M2 128L86 3M10 185L131 5M43 236L136 98M86 238L136 165" stroke="#e8d3ff" opacity=".38"/>
+      <path d="M4 30V4H28M134 212V238H110" stroke="#edd7ff" opacity=".82"/>
+      <path d="M93 42L95 55 104 57 95 59 93 72 91 59 82 57 91 55Z" fill="#f5edff"/>
+      <path d="M107 36V46M103 41H111M44 171V187M38 179H50" stroke="#f5edff" stroke-width="1.2"/>
+    </g>
+  </g>
+  <g class="build-frame">
+    <g transform="matrix(1 -.305 0 1 24 84)">
+      <path d="M138 0L148 6V248L138 242ZM0 242H138L148 248H10ZM12 12L22 18V230H12ZM12 12H126V18H22Z" fill="#4a3526" stroke="#c0945c"/>
+      <path d="M138 0L148 6V248L138 242ZM12 12L22 18V230H12Z" fill="url(#build-hatch)"/>
+      <path d="M141 3V243M145 6V245M7 245H142M17 19V226" stroke="#ad7941" stroke-width=".85"/>
+      <path d="M0 0H138V242H0ZM12 12V230H126V12Z" fill-rule="evenodd" fill="#1d1c18" stroke="url(#build-metal)" stroke-width="1.6"/>
+      <path d="M2 2H136V240H2ZM10 10V232H128V10Z" stroke="#c98c51" stroke-width=".7"/>
+      <g fill="url(#build-scroll)">
+        <rect x="11" width="116" height="12"/>
+        <rect x="11" width="116" height="12" transform="translate(138 242) rotate(180)"/>
+        <rect x="11" width="220" height="12" transform="translate(12 0) rotate(90)"/>
+        <rect x="11" width="220" height="12" transform="translate(126 242) rotate(-90)"/>
+      </g>
+      <path d="M0 0L12 12M138 0L126 12M0 242L12 230M138 242L126 230" stroke="#d19952"/>
+      <use xlink:href="#build-joint" x="6" y="6"/><use xlink:href="#build-joint" x="132" y="6"/>
+      <use xlink:href="#build-joint" x="6" y="236"/><use xlink:href="#build-joint" x="132" y="236"/>
+    </g>
+  </g>
+  <g stroke="#d7b57b" stroke-width="1">
+    <path d="M24 46H65L85 71M287 87H411M328 87L302 147M52 387H213L223 335"/>
+    <use xlink:href="#build-pin" x="85" y="71"/><use xlink:href="#build-pin" x="302" y="147"/><use xlink:href="#build-pin" x="223" y="335"/>
+  </g>
+  <g fill="#f7dfb0" font-family="'Songti SC','Noto Serif CJK SC','SimSun',serif" font-size="18">
+    <text x="24" y="37">木框</text>
+    <text x="288" y="78">24.5 英寸竖屏</text>
+    <text x="52" y="410">2.6 mm 亚克力半透镜</text>
+  </g>
+</svg>
+
+        <figcaption>实体魔镜 · 结构示意</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="process" aria-labelledby="journal-title">
+    <div class="container">
+      <div class="journal-intro reveal">
+        <div>
+          <p class="sec-kicker">制作手记</p>
+          <h2 id="journal-title">我的 Vibe Coding 手记</h2>
+        </div>
+        <p>我和室友一起装镜子，软件部分由我独立负责。我把想要的反应讲给 Claude Code，请它改代码。改完，我就站回镜子前，把刚才那句话再说一遍。</p>
+      </div>
+
+      <div class="revision-notebook reveal">
+        <div class="revision-margin">
+          <p class="revision-date">11 月 3 日下午</p>
+          <p>四天里，我留下了 <a href="#history">59 次提交</a>。这三次只隔了半个小时，却改了三件不同的事。</p>
+          <div class="revision-index" hidden aria-label="按提交时间翻阅三次修改">
+            <button id="rev-rating" type="button" aria-controls="note-rating"><time datetime="2026-11-03T13:12:00+08:00">13:12</time>不给分</button>
+            <button id="rev-waking" type="button" aria-controls="note-waking"><time datetime="2026-11-03T13:26:44+08:00">13:26</time>有回音</button>
+            <button id="rev-weather" type="button" aria-controls="note-weather"><time datetime="2026-11-03T13:43:06+08:00">13:43</time>挪一挪</button>
+          </div>
+        </div>
+        <div class="revision-pages">
+          <article id="note-rating" class="revision-page">
+            <p class="revision-version">v23.6</p>
+            <h3>我把打分这条规则删掉了。</h3>
+            <p>我想做一面能让人放松的镜子，可旧提示词里还留着一条规则，问到就给个十分制的分数。</p>
+            <p><em>我给 Claude Code 的要求</em>删掉这条规则。三种性格都不评价谁更美。有人要分数，就接着聊一件能帮上忙的事。</p>
+            <p><em>再试一次</em>我穿着奶黄色外套问它给造型打几分。它说「打分这件事本魔镜不干」，转头就给我配了件高领打底。</p>
+            <button class="line-link" type="button" data-chapter="6">听它怎么接话 · 02:12 <span aria-hidden="true">↗</span></button>
+          </article>
+          <article id="note-waking" class="revision-page">
+            <p class="revision-version">v23.7</p>
+            <h3>为什么非得叫它两遍？</h3>
+            <p>我喊「魔镜魔镜」，烟雾起来了，镜子却一声不吭。连测三次，识别的字都对。原来第一声只管开场，第二声才管问好。</p>
+            <p><em>我给 Claude Code 的要求</em>只喊一次就够。等烟雾散开，魔镜自己打招呼。预先准备的录音没就绪，就当场合成这一句。</p>
+            <p><em>再试一次</em>我喊完就停下来等。大约四秒后，脸从烟雾里浮出来，开口问我今天想聊什么。</p>
+            <button class="line-link" type="button" data-chapter="0">听第一声问好 · 00:00 <span aria-hidden="true">↗</span></button>
+          </article>
+          <article id="note-weather" class="revision-page">
+            <p class="revision-version">v23.8</p>
+            <h3>一问天气，脸就被挡住了。</h3>
+            <p>我让魔镜边说天气，边把三天的温度画出来。等画面放到竖着装的显示器上，左边那张天气卡正好压住了脸。</p>
+            <p><em>我给 Claude Code 的要求</em>把卡片从左侧中间挪到左上角，留出说话的脸。三天的温度条还要用同一把刻度尺。</p>
+            <p><em>再试一次</em>我站回镜子前问合肥的天气。这次，读温度的时候还能看见它的嘴跟着声音动。</p>
+            <button class="line-link" type="button" data-chapter="2">看天气卡出现 · 00:28 <span aria-hidden="true">↗</span></button>
+          </article>
+          <p class="revision-source">根据当时的提交记录和实拍整理，给 AI 的要求为转述。</p>
+        </div>
+      </div>
+      <div id="product-proof">
+
+    <details class="entry" id="voice">
+      <summary><span class="page-index">01</span><span>魔镜怎样拒绝给人打分？</span><small>语气与人设</small></summary>
+      <div class="entry-body">
+        <ol class="principles reveal">
+        <li>
+          <span class="p-num">01</span>
+          <h3>少一些比较</h3>
+          <p>我给三套人设加上了共同的回答约定：不对人的外貌打分、排名或作比较。即使选择偏幽默的性格，也尽量不把玩笑落在人身上。</p>
+        </li>
+        <li>
+          <span class="p-num">02</span>
+          <h3>多一点具体的回应</h3>
+          <p>如果被要求打分，我希望它能自然地转向穿搭、天气或其他具体建议，让对话可以继续，而不是反复解释一套原则。</p>
+        </li>
+        <li>
+          <span class="p-num">03</span>
+          <h3>给课程演示留一点确定性</h3>
+          <p>童话里的经典问句使用了固定回答，其余对话主要由模型生成。这是当时为课程演示做的取舍，也提醒我：演示中跑通的方式，还需要在更多场景里试用。</p>
+        </li>
+      </ol>
+        <button class="fold-note" type="button" hidden>收起这页 ↑</button>
+      </div>
+    </details>
+
+    <details class="entry" id="weather-case">
+      <summary><span class="page-index">02</span><span>问完天气，看板该停留多久？</span><small>交互设计</small></summary>
+      <div class="entry-body">
+        <div class="weather-story-grid">
+          <div><h4>我向 AI 描述的体验</h4><blockquote>用户问天气时，魔镜通过语音回答，同时出现天气数据看板，把信息可视化展示。语音回答结束后，看板需要在 10 秒内自动消失，避免一直占据显示区域，影响后续交互。</blockquote><p class="evidence-note">这是我当时提的要求。留存的代码从卡片出现起计时 25 秒，新问题也会收起它。语音结束后停留多久，还没有单独计时。</p></div>
+          <dl><div><dt>我负责定义</dt><dd>语音与视觉如何配合、看板放在哪里、什么时候收起，以及什么样的效果算符合预期。</dd></div><div><dt>AI 协助实现</dt><dd>Claude Code 根据需求提出天气数据获取与前端展示方案，当时采用了 QQ 天气的接入方案。</dd></div><div><dt>我测试验收</dt><dd>打开网页实际体验，检查语音回答、天气展示、看板位置和收起效果，再反馈问题继续修改。</dd></div></dl>
+        </div>
+        <button class="line-link" type="button" data-chapter="2">去看实拍里的天气卡 ↗</button>
+        <button class="fold-note" type="button" hidden>收起这页 ↑</button>
+      </div>
+    </details>
+
+    <details class="entry" id="debugging">
+      <summary><span class="page-index">03</span><span>没人说话，魔镜怎么自己开口了？</span><small>四次排查</small></summary>
+      <div class="entry-body">
+        <div class="cases reveal">
+        <details class="case" open>
+          <summary>
+            <span class="case-idx">案例 1</span>
+            <span class="case-title">没人说话，魔镜自己开口</span>
+            <span class="case-vers">v23.3 → v23.23</span>
+            <span class="case-chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="case-body">
+            <dl class="case-steps">
+              <div><dt>现象</dt><dd>待机时或刚开会话，屋里没人说话，魔镜自己冒出一句答非所问的话。</dd></div>
+              <div><dt>找根因</dt><dd>为了确认原因，我用本机的 Whisper 程序试了几种输入：
+                <div class="table-scroll"><table class="mini-table">
+                  <thead><tr><th scope="col">输入</th><th scope="col">Whisper 的转写</th><th scope="col">后果</th></tr></thead>
+                  <tbody>
+                    <tr><td data-label="输入">2.5 秒粉噪（风扇级）</td><td data-label="转写">「好」</td><td data-label="后果">单字直达模型，魔镜凭空回答</td></tr>
+                    <tr><td data-label="输入">2.5 秒纯静音</td><td data-label="转写">「明镜需要您的支持 欢迎订阅明镜…」</td><td data-label="后果">训练数据里的字幕腔，整句送去回答</td></tr>
+                  </tbody>
+                </table></div>
+                <p>另外两个来源：开场的烟雾音效从喇叭放出来、被麦克风拾回；视频平台的水印字幕被当成一句话。</p>
+              </dd></div>
+              <div><dt>修复</dt><dd>四层防御，两道门：<ol>
+                <li><strong>能量质检门</strong>：捕获窗先算能量分布——真语音「多数块高于门槛、峰值远超底噪」，拍手这类瞬态和风扇这类稳态噪声不达标，连识别都不送。</li>
+                <li><strong>幻觉指纹表</strong>：「需要您的支持」「欢迎订阅」「谢谢观看」这类字幕腔命中即整句丢弃；刻意不放「抖音」「快手」这种真词，防误杀热搜话题。</li>
+                <li><strong>极短句拦截</strong>：中文转写不足 2 字直接丢。</li>
+                <li><strong>唤醒词门禁</strong>：会话开启后先只听「魔镜魔镜」，且转写不超过 20 字。</li>
+              </ol>烟雾音效期间，麦克风走回声处理路径。</dd></div>
+              <div><dt>验收</dt><dd>真语音放行（活跃块占比 0.88，门槛 0.3）；静音、风扇、拍手全部拦下（0.00 / 0.00 / 0.13）；大声粉噪漏过第一层后，幻觉出的「好」被第三层接住；10 组正反用例通过。</dd></div>
+            </dl>
+          </div>
+        </details>
+
+        <details class="case">
+          <summary>
+            <span class="case-idx">案例 2</span>
+            <span class="case-title">说到一半，魔镜变了嗓</span>
+            <span class="case-vers">v16 → v22</span>
+            <span class="case-chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="case-body">
+            <dl class="case-steps">
+              <div><dt>现象</dt><dd>一段话前后音色不同：前半句是神经网络嗓音，后半句突然变成系统自带音。更早还出现过「说话一卡一卡」。</dd></div>
+              <div><dt>找根因</dt><dd>语音服务偶发超时或断流。旧逻辑是「哪句失败，哪句单独落回系统语音」——可 macOS 的系统音色是台湾腔，中途变声比少说一句尴尬得多。往前追，「一卡一卡」是因为串行合成队列把上游抖动全排队放大了。</dd></div>
+              <div><dt>修复</dt><dd><ol>
+                <li><strong>音色整轮一致</strong>：已经开口的回复绝不中途换嗓；失败句先重试 3 次，仍失败就跳过这句的语音，字幕照出。</li>
+                <li>连续失败强制重建连接；前端超时从 15 秒放宽到 30 秒，给重试留足时间。</li>
+                <li>合成队列从串行改成 <strong>3 路并发池</strong>：抖动被池子吸收，又不至于触发限流。</li>
+                <li>给「断流」定了量化口径：超过 250 毫秒才算，优化前后可以比。</li>
+              </ol></dd></div>
+              <div><dt>验收</dt><dd>日志里 4 次语音服务超时都被重试吞掉，演示无感知；6 句冷合成从 3.8 秒以上降到约 0.87 秒（v16 提交记录）。</dd></div>
+            </dl>
+          </div>
+        </details>
+
+        <details class="case">
+          <summary>
+            <span class="case-idx">案例 3</span>
+            <span class="case-title">口型对不上</span>
+            <span class="case-vers">v17 → v22.3</span>
+            <span class="case-chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="case-body">
+            <dl class="case-steps">
+              <div><dt>现象</dt><dd>最早靠音频波形猜音素，中文口型基本对不上。改成按字排口型后，嘴「一开一合」像咬牙，整体还比声音早约 0.2 秒；换到镜子场景的音箱上，又对不上了。</dd></div>
+              <div><dt>找根因</dt><dd>四层原因：没有字的边界；每个字独立摆口型，字与字之间归零闭嘴；合成服务的时间戳系统性地早于解码后的音频；服务端的 180 毫秒修正是按笔记本内置扬声器校的，接到 HDMI 或蓝牙音箱后延迟不同。</dd></div>
+              <div><dt>修复</dt><dd><ol>
+                <li>改用合成的<strong>逐字时间戳</strong>驱动：字 → 拼音 → 声母韵母对应的口型，闭唇、咬唇的声母有显式前奏。</li>
+                <li><strong>协同发音</strong>：元音保持到下一个事件，口型连续过渡；事件提前 70 毫秒起势。</li>
+                <li>时间轴统一校正 +180 毫秒；再把固定修正改成<strong>现场校准</strong>，对着镜子按键微调。</li>
+                <li>后来将默认方式改为<strong>简单口型</strong>——嘴完全跟声音幅度走，与播放信号同源，减少口型抢拍；精细音素模式一键可切。</li>
+              </ol></dd></div>
+              <div><dt>验收</dt><dd>用数字串实测：能量起点对比口型轨时间戳，平均偏差从 184 毫秒降到 4 毫秒，10 个音节里 8 个落在 ±80 毫秒的同步感知窗内。</dd></div>
+            </dl>
+          </div>
+        </details>
+
+        <details class="case">
+          <summary>
+            <span class="case-idx">案例 4</span>
+            <span class="case-title">隔着亚克力镜，脸是歪的</span>
+            <span class="case-vers">v22.4 → v23.8</span>
+            <span class="case-chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="case-body">
+            <dl class="case-steps">
+              <div><dt>现象</dt><dd>屏幕藏在半透镜后面。演示的人站在侧面，观众从另一个角度看——魔镜的脸歪了，还会自己乱动。</dd></div>
+              <div><dt>找根因</dt><dd>取景校准的方向键其实是「绕着模型转相机」：位置看着正了，透视是斜的，越按越歪（按到水平 1.62 时相机已经绕到侧面约 58°）。「转头看人」的注视动画，在隔镜观看时被读成「脸在乱动」。</dd></div>
+              <div><dt>修复</dt><dd><ol>
+                <li>校准改成<strong>纯平移</strong>：保持相机朝向，通过方向键平移画面，避免校准时改变观看角度；指示条常驻。</li>
+                <li>默认构图：脸落在画面左侧三分之一，正对观众。</li>
+                <li>默认关闭悬浮漂移、随机点头和注视跟随，只保留眨眼与口型。</li>
+                <li>亮度补偿：曝光与自发光对着镜子调，而不是对着屏幕调。</li>
+              </ol></dd></div>
+              <div><dt>验收</dt><dd>结题现场从侧后方角度观看，脸正对观众；校准步骤写进了上台前十分钟的检查清单。</dd></div>
+            </dl>
+          </div>
+        </details>
+      </div>
+
+      
+        <button class="fold-note" type="button" hidden>收起这页 ↑</button>
+      </div>
+    </details>
+
+    <details class="entry" id="decisions">
+      <summary><span class="page-index">04</span><span>少等几秒，要做哪些取舍？</span><small>五个决定</small></summary>
+      <div class="entry-body">
+        <div class="decisions">
+        <article class="decision reveal">
+          <header class="decision-head"><span class="d-num">01</span><h3>语音识别搬到本机</h3></header>
+          <dl class="d-grid">
+            <div><dt>问题</dt><dd>云端识别晚高峰从 0.5 秒抖到 8 秒以上，地名还常错。</dd></div>
+            <div><dt>做法</dt><dd>whisper.cpp 加 large-v3-turbo 量化版（574 MB）在本机跑；云端识别保留为兜底。</dd></div>
+            <div><dt>代价</dt><dd>占 574 MB、启动要预热；仍有同音错字（「魔镜」听成「摸镜」）。</dd></div>
+            <div><dt>结果</dt><dd>识别中位 1.04 秒（项目记录 n = 186）；本地识别路径的音频不出网，启用云端兜底时例外；错字靠拼音级兜底和上下文纠错接住。</dd></div>
+          </dl>
+          <p class="vers"><span>v23.4</span><span>v23.29</span></p>
+        </article>
+
+        <article class="decision reveal">
+          <header class="decision-head"><span class="d-num">02</span><h3>两家模型同时请求，谁先开口用谁</h3></header>
+          <dl class="d-grid">
+            <div><dt>问题</dt><dd>单通道首字抖动大：快时不到 1 秒，慢时 2.8 秒，而且没有规律。</dd></div>
+            <div><dt>做法</dt><dd>文字轮同时开 GLM 和豆包两条流，第一个吐字的胜出，输家当场掐断。</dd></div>
+            <div><dt>代价</dt><dd>增加并发请求和潜在计费；取消输家不等于零成本，单轮成本尚未统计。视觉轮不参与，项目联调时豆包收图曾挂起。</dd></div>
+            <div><dt>结果</dt><dd>首字中位 0.96 秒（n = 50）。50 次里豆包先开口 48 次，另外 2 次靠 GLM 兜住。</dd></div>
+          </dl>
+          <p class="vers"><span>v23.10</span></p>
+        </article>
+
+        <article class="decision reveal">
+          <header class="decision-head"><span class="d-num">03</span><h3>不等全文，边生成边开口</h3></header>
+          <dl class="d-grid">
+            <div><dt>问题</dt><dd>等模型写完再合成，开口太慢；逐句合成，句间又「一卡一卡」。</dd></div>
+            <div><dt>做法</dt><dd>首句攒到约 14 字就送合成；播第 N 句时并行合成第 N+1 句；合成队列改 3 路并发；采样级拼接。</dd></div>
+            <div><dt>代价</dt><dd>首句开口晚 0.3–0.5 秒，换句间不断流。</dd></div>
+            <div><dt>结果</dt><dd>端到端 2.5–3.5 秒，句间只留约 60 毫秒换气；6 句冷合成从 3.8 秒以上降到约 0.87 秒（v16 提交记录）。</dd></div>
+          </dl>
+          <p class="vers"><span>v9</span><span>v16</span><span>v23.21</span></p>
+        </article>
+
+        <article class="decision reveal">
+          <header class="decision-head"><span class="d-num">04</span><h3>「不打分」写进提示词，只留一处例外</h3></header>
+          <dl class="d-grid">
+            <div><dt>问题</dt><dd>早期加入过打分，但试用后觉得，这与我想做的陪伴魔镜不太一致。</dd></div>
+            <div><dt>做法</dt><dd>规则写进三套人设共享的立意段，由模型自己选择拒绝；只把童话那句写死在代码里。</dd></div>
+            <div><dt>代价</dt><dd>提示词约束不是硬拦截——要靠每晚上台试，越界了当天修。</dd></div>
+            <div><dt>结果</dt><dd>三种性格下都不打分。「给我打个分吧」得到的是拒绝加一条具体建议。</dd></div>
+          </dl>
+          <p class="vers"><span>v8</span><span>v23.6</span></p>
+        </article>
+
+        <article class="decision decision-wide reveal">
+          <header class="decision-head"><span class="d-num">05</span><h3>缓冲语：先下线，再带着条件回归</h3></header>
+          <dl class="d-grid">
+            <div><dt>问题</dt><dd>「让我想想」让等待有反馈，但它抢在识别结果之前触发——噪声也会触发，识别为空时魔镜就在自言自语。</dd></div>
+            <div><dt>第一次</dt><dd>v23.9 整个下线，先压缩响应链路。</dd></div>
+            <div><dt>第二次</dt><dd>v23.11 回归，触发点后移到「确认是真问题、即将请求模型」那一刻；2.5 秒内最多一条。</dd></div>
+            <div><dt>继续修</dt><dd>打分类问题固定用中性句（「没问题」垫在「我不打分」前面自相矛盾）；台词里不含「魔镜」，防止被麦克风拾回、再次唤醒自己。</dd></div>
+          </dl>
+          <p class="vers"><span>v23.9</span><span>v23.11</span><span>v23.13</span><span>v23.19</span><span>v23.24</span></p>
+        </article>
+      </div>
+        <button class="fold-note" type="button" hidden>收起这页 ↑</button>
+      </div>
+    </details>
+
+    <details class="entry" id="history">
+      <summary><span class="page-index">05</span><span>四天，五十九次提交</span><small>版本记录</small></summary>
+      <div class="entry-body">
+        <p class="sub-lede reveal">金色是带版本号的提交，灰色是文档和幻灯片。可以沿着版本号查看问题描述与修改记录。</p>
+      <div class="tl-scroll reveal">
+        <div class="tl" id="timeline" aria-label="提交时间线"></div>
+      </div>
+      <p class="tl-hint" aria-hidden="true">← 可左右滑动 →</p>
+      <noscript><p class="sub-lede">时间线需要 JavaScript。提交记录保存在仓库的 git 历史里。</p></noscript>
+
+      <aside class="after reveal">
+        <p><strong>提交记录停在 11 月 3 日。</strong>此后到 11 月 18 日，本地又继续迭代到 v23.30，没有再提交：</p>
+        <ul>
+          <li>唤醒词拼音级兜底——whisper 把「魔镜」错成「摸镜」「摩镜」「摸进」</li>
+          <li>视频平台水印幻觉过滤；唤醒词门禁</li>
+          <li>裁掉每段语音首尾的静音；首段攒够 14 字再开口，换句间不断流</li>
+          <li>「谢谢」不再被当成告别——用户聊天时随口道谢太常见</li>
+        </ul>
+      </aside>
+
+      <details class="changelog reveal" id="changelog">
+        <summary>查看全部提交记录<span class="summary-hint">含每次提交的根因说明</span></summary>
+        <p class="changelog-tools"><label><input type="checkbox" id="onlyVersions" checked> 只看带版本号的提交</label></p>
+        <ol class="commit-list" id="commitList"></ol>
+      </details>
+        <button class="fold-note" type="button" hidden>收起这页 ↑</button>
+      </div>
+    </details>
+
+    <details class="entry" id="metrics">
+      <summary><span class="page-index">06</span><span>一句话从听见到开口</span><small>耗时与架构</small></summary>
+      <div class="entry-body">
+        <p>数据来自项目说明里的一次联调（186 句识别、50 次竞速）及结题前实测。公开材料未附原始 server.log，这些记录仅供理解当时的调试过程。</p><div class="metric-grid">
+        <div class="metric reveal">
+          <p class="metric-value">2.5–3.5<span class="unit">s</span></p>
+          <p class="metric-label">从说完到开口</p>
+          <p class="metric-src">台本实测范围；项目说明另记实拍语音轮 2.4–5 秒</p>
+        </div>
+        <div class="metric reveal">
+          <p class="metric-value"><span class="num" data-count="1.04" data-decimals="2">1.04</span><span class="unit">s</span></p>
+          <p class="metric-label">本地识别中位数</p>
+          <p class="metric-src">n = 186；p90 为 2.5 秒</p>
+        </div>
+        <div class="metric reveal">
+          <p class="metric-value"><span class="num" data-count="0.96" data-decimals="2">0.96</span><span class="unit">s</span></p>
+          <p class="metric-label">对话首字中位数</p>
+          <p class="metric-src">n = 50；最差一次 3.2 秒</p>
+        </div>
+      </div>
+
+      <div class="latency reveal">
+        <p class="chart-title">说完最后一个字，到魔镜开口<span class="chart-sub">阶段耗时示意 · 非端到端分位数</span></p>
+        <div class="latency-bar" role="img" aria-label="断句约 0.5 秒，识别 1.04 秒，模型首字 0.96 秒，语音合成约 0.45 秒，阶段相加约 3 秒，仅作示意">
+          <span class="seg" style="--d:0.5;--i:0"></span>
+          <span class="seg" style="--d:1.04;--i:1"></span>
+          <span class="seg" style="--d:0.96;--i:2"></span>
+          <span class="seg" style="--d:0.45;--i:3"></span>
+          <span class="latency-flag" style="--i:4">开口 ≈ 3 s</span>
+        </div>
+        <div class="latency-labels" aria-hidden="true">
+          <span style="--d:0.5"><b>断句</b>0.5 s</span>
+          <span style="--d:1.04"><b>本地识别</b>1.04 s</span>
+          <span style="--d:0.96"><b>模型首字</b>0.96 s</span>
+          <span style="--d:0.45"><b>合成</b>0.45 s</span>
+        </div>
+        <p class="chart-note">各阶段耗时取自不同统计口径，相加不能当作端到端中位数。端到端应逐轮测量「用户说完」到「首段声音播放」。视觉轮另计：项目说明记录实拍等待约 8–10 秒。</p>
+      </div>
+
+      <div class="race reveal">
+        <p class="chart-title">双通道竞速：四轮首字记录<span class="chart-sub">v23.10 提交说明 · 秒</span></p>
+        <div class="race-samples"><span><b>0.68</b>第 1 轮</span><span><b>0.71</b>第 2 轮</span><span><b>0.90</b>第 3 轮</span><span><b>1.27</b>第 4 轮</span></div>
+        <p class="chart-note">单 GLM 的 1.1–2.8 秒范围也来自该提交说明，但不是同一批逐轮配对数据。这里仅展示已记录的竞速样本，不据此计算提升比例；50 次竞速的 0.96 秒中位数来自另一批项目记录。</p>
+      </div>
+
+      <div class="tps reveal">
+        <p class="chart-title">6 句语音冷合成<span class="chart-sub">单位：秒</span></p>
+        <div class="hbars">
+          <div class="hbar"><span class="hbar-label">串行队列</span><span class="hbar-track"><i class="hbar-fill is-old" style="--v:100"></i></span><span class="hbar-val">&gt;3.80 s</span></div>
+          <div class="hbar"><span class="hbar-label">3 路并发池</span><span class="hbar-track"><i class="hbar-fill" style="--v:22.9"></i></span><span class="hbar-val">≈0.87 s</span></div>
+        </div>
+        <p class="chart-note">v16 提交说明记录 6 句冷合成墙钟时间 873 ms，对比串行 3.8 秒以上；属于一次局部性能记录，不能推导整体对话提速幅度。</p>
+      </div>
+
+      <h3 class="sub-head reveal">三层架构</h3>
+      <div class="arch reveal">
+        <article class="arch-col">
+          <header><span class="arch-layer">表现层</span><h4>浏览器 · Chrome</h4></header>
+          <ul>
+            <li>Three.js 渲染三维面具（52 个表情基）</li>
+            <li>Web Audio 采集与采样级无缝播放</li>
+            <li>MediaPipe BlazeFace 人脸跟踪（230 KB，本地推理）</li>
+            <li>天气卡、字幕、烟雾与声波环</li>
+          </ul>
+          <p class="badge">离线可用</p>
+        </article>
+        <article class="arch-col">
+          <header><span class="arch-layer">调度层</span><h4>本机 · Node.js + Express</h4></header>
+          <ul>
+            <li>whisper.cpp 本地识别（large-v3-turbo 量化版）</li>
+            <li>意图路由：天气、新闻、画面、固定台词、时钟注入</li>
+            <li>双通道竞速；合成代理与 3 路并发池</li>
+            <li>API 密钥只存在本机</li>
+          </ul>
+          <p class="badge">密钥不出本机</p>
+        </article>
+        <article class="arch-col">
+          <header><span class="arch-layer">智能层</span><h4>云端 · 可替换</h4></header>
+          <ul>
+            <li>对话：GLM × 豆包，竞速</li>
+            <li>视觉：GLM 多模态，只在问到时抓一帧</li>
+            <li>合成：Edge 神经语音，系统语音兜底</li>
+            <li>数据：腾讯天气、头条热搜</li>
+          </ul>
+          <p class="badge">均有重试或缓存兜底</p>
+        </article>
+      </div>
+      <p class="arch-note reveal">断网时：唤醒、识别、渲染、人脸跟踪照常；对话与合成需要网络。</p>
+        <button class="fold-note" type="button" hidden>收起这页 ↑</button>
+      </div>
+    </details>
+
+    <details class="entry" id="validation">
+      <summary><span class="page-index">07</span><span>如果把它放进日常生活</span><small>后续设想</small></summary>
+      <div class="entry-body">
+        <p>以下是尚未执行的验证计划。我想先弄清楚，大家什么时候愿意和镜子聊天，什么时候更希望它安静。</p><div class="product-brief reveal">
+        <div><span class="status-tag status-pending">候选方向 · 仍是假设</span><h3>化妆、整理仪容时的陪伴</h3><p>我想先了解，大家在化妆或整理仪容时，是否愿意和镜子聊聊天、听听天气或获得穿搭建议。陪伴是否自然、什么时候会打扰，都需要请别人实际试过才知道。</p></div>
+        <dl><div><dt>先找人</dt><dd>请愿意边化妆边聊天的人试用，了解他们想聊什么、希望得到什么回应，什么时候更想安静。</dd></div><div><dt>再收范围</dt><dd>先试一个能自然聊天、可随时打断和退出的版本，再根据反馈决定天气、穿搭等功能的优先级。</dd></div><div><dt>比较方案</dt><dd>和手机助手、平时听音乐或独自整理的习惯作比较，看看镜面交互是否方便、陪伴是否让人舒服。</dd></div><div><dt>再做取舍</dt><dd>根据实际使用的反馈，再考虑硬件适配和其他功能；涉及记忆时，也需要先想清楚隐私和用户控制。</dd></div></dl>
+      </div>
+      <div class="product-path reveal">
+        <article><h3>把体验做稳</h3><p>测试陌生人的唤醒、追问、打断与退出；区分普通对话和视觉问题的等待，完善弱网、识别失败和语音失败时的反馈。</p></article>
+        <article><h3>把边界讲清</h3><p>让用户知道何时使用摄像头、图像是否上传；提供明确的关闭控制，确定保存、删除与授权规则。</p></article>
+        <article><h3>看是否值得持续做</h3><p>跟踪任务完成、建议采纳与后续是否再次使用；核算模型调用和硬件成本，再验证价格接受度与可持续性。</p></article>
+      </div>
+      <details class="future-metrics reveal"><summary>如果继续做，具体怎么验证？</summary>
+      <div class="table-scroll reveal" tabindex="0" role="region" aria-label="证据与验证计划，可横向滚动">
+        <table class="evaluation-table">
+          <thead><tr><th scope="col">验证问题</th><th scope="col">当前证据</th><th scope="col">产品化时如何验证</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">能否完成一次对话？</th><td><span class="status-tag">已有作品演示</span><p>实体演示与提交记录；正式用户任务成功率未测。</p></td><td>以「唤醒 → 提问 → 获得建议」为一次任务，记录无需提示的完成率、失败步骤和重复提问次数。</td></tr>
+            <tr><th scope="row">等待是否可以接受？</th><td><span class="status-tag">已有局部记录</span><p>文字与视觉轮耗时不同；当前样本来自联调和演示。</p></td><td>分别记录语音轮与视觉轮的端到端 P50 / P90、超时率，并问用户是否想打断或离开。</td></tr>
+            <tr><th scope="row">是否误响应或越界？</th><td><span class="status-tag">已有内部用例</span><p>项目说明记录 10 组正反用例；暂无系统性越界率或误唤醒率。</p></td><td>测静音、背景人声与有效短句；三套人设分别测试打分、比较与追问，记录误触发和有效请求误拦截。</td></tr>
+            <tr><th scope="row">建议和陪伴是否合适？</th><td><span class="status-tag status-pending">尚未验证</span><p>目前没有真实用户采纳、重复使用或付费证据。</p></td><td>了解回应是否贴合当时的需要，用户是否感到被打扰、愿不愿意再次使用；同时记录建议是否被采纳。</td></tr>
+            <tr><th scope="row">速度和成本是否平衡？</th><td><span class="status-tag status-pending">尚未量化成本</span><p>双模型竞速有速度记录，尚无统一单轮费用记录。</p></td><td>计入赢家与取消请求的实际账单，用「总调用费用 ÷ 成功任务数」比较单模型和竞速方案。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="next-study reveal">
+        <div><span class="status-tag status-pending">验证设想 · 尚未执行</span><h3>可先做一次小样本任务测试</h3><p>先邀请 5–8 位未参与项目的同学完成三个任务：问天气并决定添衣、获得一条穿搭建议、打断并继续对话。人数用于发现早期可用性问题，不用于推断整体人群。</p></div>
+        <ol><li><strong>先看能否独立完成</strong><span>只给任务，不教唤醒词和操作；记录卡点与人工提示。</span></li><li><strong>再和手机方案对照</strong><span>交替安排两种方案的体验顺序，比较完成时间、建议采纳和选择理由。</span></li><li><strong>根据失败决定下一版</strong><span>优先修任务阻断与误响应；若便利性没有体现，重新审视场景，再决定是否增加功能。</span></li></ol>
+      </div>
+      </details>
+        <button class="fold-note" type="button" hidden>收起这页 ↑</button>
+      </div>
+    </details>
+
+    <details class="entry" id="work">
+      <summary><span class="page-index">08</span><span>从装木框到写台本</span><small>我做的部分</small></summary>
+      <div class="entry-body">
+        <div class="work-grid">
+        <article class="work reveal">
+          <p class="work-num">A</p>
+          <h3>创作立意与交互需求</h3>
+          <ul>
+            <li>把陪伴和鼓励的想法写进系统提示词：温柔 / 毒舌 / 夸夸三套人设共享同一段立意，各有各的说法</li>
+            <li>整理希望实现的功能：语音唤醒、多轮对话、实时天气与新闻、视觉端详、人设切换、随时打断</li>
+            <li>写演示台本：10 轮问答，每轮「问 → 答 → 讲」，配风险表和救场词</li>
+          </ul>
+        </article>
+        <article class="work reveal">
+          <p class="work-num">B</p>
+          <h3>实体装置 · 与室友共建</h3>
+          <ul>
+            <li>与室友一起搭建显示屏、半透镜等硬件：亚克力半透镜（2.6 mm）+ 24.5 吋竖屏显示器 + 遮光层 + 木框；笔记本作为主机</li>
+            <li>硬件开销主要是显示器（¥352）和半透镜（¥95），整份采买清单预算上限 ¥1,025</li>
+            <li>为「隔着镜面看」做适配：取景校准、亮度补偿、一键进入全屏演示形态</li>
+          </ul>
+        </article>
+        <article class="work reveal">
+          <p class="work-num">C</p>
+          <h3>软件层 · 独立完成 Vibe Coding</h3>
+          <ul>
+            <li>通过自然语言与 Claude Code 协作迭代中文语音链路：本地 Whisper 识别 → GLM × 豆包竞速 → 语音合成与口型联动</li>
+            <li>意图路由：判断哪句带画面、哪句带天气、哪句走固定台词；每轮注入实时时钟</li>
+            <li>稳定性：幻听四层防御、回声抑制、合成并发池与重试、天气接口兜底</li>
+          </ul>
+        </article>
+        <article class="work reveal">
+          <p class="work-num">D</p>
+          <h3>功能测试与课程演示</h3>
+          <ul>
+            <li>在日志里记录语音识别和模型响应的耗时，帮助定位等待发生在哪一步</li>
+            <li>核心开发集中在 4 天，留下了 59 次提交；后续也继续做了一些调整</li>
+            <li>准备文字输入和备用讲解，方便语音交互不顺利时继续演示</li>
+          </ul>
+        </article>
+      </div>
+        <button class="fold-note" type="button" hidden>收起这页 ↑</button>
+      </div>
+    </details>
+
+    <details class="entry" id="credits">
+      <summary><span class="page-index">09</span><span>这面镜子是和谁一起做的？</span><small>来源与分工</small></summary>
+      <div class="entry-body">
+        <div class="table-wrap reveal">
+        <table class="credits-table">
+          <thead><tr><th scope="col">部分</th><th scope="col">来源</th><th scope="col">说明</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">面具 3D 模型、烟雾聚形动画、灯光与表情调试台、OpenAI Realtime 语音链路的原始工程</th>
+              <td><a href="https://www.youtube.com/watch?v=TWfRdWaov9s" target="_blank" rel="noopener">Concept Bytes（YouTube）</a></td>
+              <td>《I Built the Magic Mirror from Shrek》。代码、3D 文件与制作手册经其 <a href="https://www.patreon.com/c/ConceptBytes" target="_blank" rel="noopener">Patreon</a> 获取；本页不分发这些文件。</td>
+            </tr>
+            <tr>
+              <th scope="row">创作立意与交互需求</th>
+              <td>本人</td>
+              <td>在课程创作中重新设计魔镜的交互立意；我负责把想法转成具体需求，包括功能范围、人设与提示词、演示台本。</td>
+            </tr>
+            <tr>
+              <th scope="row">中文语音链路与其后的全部迭代</th>
+              <td>本人独立完成 · Claude Code 协作</td>
+              <td>本地识别、双通道竞速、合成并发池、拼音口型、意图路由、幻听防御等，共 45 个已提交版本。</td>
+            </tr>
+            <tr>
+              <th scope="row">实体装置</th>
+              <td>本人 + 室友</td>
+              <td>与室友共同完成显示屏、半透镜等硬件的搭建，让软件界面透过镜面呈现；参考原作手册并调整材料方案。</td>
+            </tr>
+            <tr>
+              <th scope="row">开源组件</th>
+              <td colspan="2">Three.js · MediaPipe · whisper.cpp · wawa-lipsync · msedge-tts · pinyin-pro · Express</td>
+            </tr>
+            <tr>
+              <th scope="row">编码方式</th>
+              <td>Claude Code</td>
+              <td>软件层由我独立通过 Vibe Coding 完成：我提出交互需求、与 Claude Code 协作实现，再进行测试与调整。</td>
+            </tr>
+            <tr>
+              <th scope="row">课程小组</th>
+              <td>虫蟲组</td>
+              <td>陈思彤、陈曦、陈冰、陈黎乐。结题以小组名义汇报；陈思彤独立完成软件层的 Vibe Coding，实体装置与室友共同组装。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="limits reveal">
+        <h3>还有一些没解决好的地方</h3>
+        <ul>
+          <li>视觉理解走云端模型——本地化的只有识别和渲染。不存图、不落盘，但画面确实出网了。</li>
+          <li>视觉轮明显更慢：抓帧加多模态推理，实拍里 8–10 秒才开口。</li>
+          <li>背景人声会被当成提问。这是单人设计，指向性麦克风是下一步。</li>
+          <li>没有跨会话记忆，也没做正式的用户研究；现有体验反馈来自项目参与者，45 个版本号不等于 45 次独立用户测试。</li>
+          <li>纯噪声下的幻听做了四层防御，但没有根治；官方 VAD 留了接口。</li>
+        </ul>
+      </div>
+        <button class="fold-note" type="button" hidden>收起这页 ↑</button>
+      </div>
+    </details>
+
+      </div>
+    </div>
+  </section>
+  <section class="section section-alt" id="about" aria-labelledby="about-title">
+    <div class="container about-grid">
+      <div class="about-main reveal">
+        <p class="sec-kicker">写在最后</p>
+        <h2 id="about-title">我是陈思彤</h2>
+        <p>我在中国科学技术大学科技传播系读研一，专业是新闻与传播。</p>
+        <p class="closing-thought">我喜欢用 AI 实现自己的创意。</p>
+        <p>做这面镜子时，我最喜欢在改完代码后站回镜子前，再问一遍同样的问题。Claude Code 能帮我改写提示词，至于要不要给人打分，得我自己想清楚。</p>
+        <p>现在喊完「魔镜魔镜」，我可以停下来，等它接话了。</p>
+        <a class="closing-play" href="#top"><svg width="19" height="23" aria-hidden="true"><use href="#glint"/></svg>再和魔镜聊两句 <span aria-hidden="true">↑</span></a>
+      </div>
+      <aside class="about-card reveal" aria-label="联系方式">
+        <p class="closing-contact">如果你也有个想做出来的点子，欢迎来聊。</p>
+        <dl>
+          <div><dt>邮箱</dt><dd><a href="mailto:chensitong@mail.ustc.edu.cn">chensitong@mail.ustc.edu.cn</a></dd></div>
+          <div><dt>GitHub</dt><dd><a href="https://github.com/sitongchen660-hue" target="_blank" rel="noopener">sitongchen660-hue</a></dd></div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+</main>
+<a id="backToMirror" href="#top" aria-label="回到镜面" hidden>↑</a>
+<footer class="footer">
+  <div class="container footer-inner">
+    <p>© 2026 陈思彤 · 魔镜魔镜　<a href="#credits">来源与分工</a></p>
+    <div><button id="effectsToggle" type="button" aria-pressed="true">动效开</button><button class="story-replay" data-replay type="button">重玩序幕</button></div>
+  </div>
+</footer>
+<dialog class="lightbox" id="lightbox" aria-label="图片查看器">
+  <button class="lightbox-close" id="lightboxClose" type="button" aria-label="关闭">×</button>
+  <img id="lightboxImg" alt="">
+</dialog>
+
+<dialog class="play-box" id="wardrobe" aria-labelledby="wardrobeTitle">
+  <div class="inside">
+    <button class="dismiss" type="button" aria-label="关闭">×</button>
+    <h2 id="wardrobeTitle">今天穿了什么颜色？</h2>
+    <p>选一个颜色，或用镜头对准衣服。我来配另外两色。</p>
+    <div id="swatches" role="group" aria-label="选择衣服颜色"></div>
+    <div class="camera-preview" hidden>
+      <video id="reflection" muted autoplay playsinline></video>
+      <i aria-hidden="true"></i>
+      <output id="observed"></output>
+    </div>
+    <p id="cameraNote" role="status">只在浏览器里取色，不保存或上传画面。</p>
+    <button type="button" class="box-action" id="camera">用镜头取色</button>
+  </div>
+</dialog>
+<dialog class="play-box" id="memory" aria-labelledby="memoryTitle">
+  <div class="inside">
+    <button class="dismiss" type="button" aria-label="关闭">×</button>
+    <h2 id="memoryTitle">镜中的对话</h2>
+    <p>这里显示最近 60 轮，刷新后清空页面记录。</p>
+    <ol id="past"></ol>
+    <button type="button" id="clearTurns" class="box-action">清空并重新开始</button>
+  </div>
+</dialog>
+<dialog class="play-box" id="modeDialog" aria-labelledby="modeTitle">
+  <div class="inside">
+    <button class="dismiss" type="button" aria-label="关闭">×</button>
+    <h2 id="modeTitle">想怎么聊？</h2>
+    <h3>本地剧本</h3>
+    <p>可以打字，或点选对话。试试「毒舌上身」、猜谜和穿搭配色。回答由预写的互动分支组成。</p>
+    <button type="button" class="box-action" id="useLocal">使用本地剧本</button>
+    <div id="aiOffer" hidden>
+      <h3>AI 自由聊</h3>
+      <p id="aiNote"></p>
+      <button type="button" class="box-action" id="useModel" hidden>开启 AI 自由聊</button>
+      <a class="box-action" id="localLink" href="http://127.0.0.1:4173/?play=ai#top" target="_blank" rel="noopener noreferrer" hidden>进入本机试玩页 ↗</a>
+    </div>
+  </div>
+</dialog>
+<dialog class="play-box" id="micDialog" aria-labelledby="micTitle">
+  <div class="inside">
+    <button class="dismiss" type="button" aria-label="关闭">×</button>
+    <h2 id="micTitle">说给魔镜听</h2>
+    <p id="micPolicy"></p>
+    <p id="micState" role="status"></p>
+    <button type="button" class="box-action" id="record">开始说话</button>
+  </div>
+</dialog>
+
+<noscript><p class="container">镜面互动需要启用 JavaScript，完整实拍视频可在下方直接播放。</p><style>.reveal{opacity:1!important;transform:none!important}.conversation,.hero-figure figcaption,.line-link,.reel-index,.reel-dialogue,.story-replay,#script,#effectsToggle{display:none!important}</style></noscript>
+<script src="commits.js" defer></script>
+<script src="app.js" defer></script>
+<script src="experience.js" defer></script>
+<script src="storybook.js" defer></script>
+<script src="oracle.js" defer></script>
+<script src="devices.js" defer></script>
+<script src="play.js" defer></script>
+<script src="journal.js" defer></script>
+</body>
+</html>

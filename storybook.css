@@ -1,0 +1,200 @@
+/* 湖、玻璃、杖尖分别定位。坐标以视口中央的镜子为准。 */
+.symbols { position:absolute; pointer-events:none }
+html:has(.storybook[open]), body.storybook-open { overflow:hidden; overscroll-behavior:none }
+.storybook {
+  --glass:min(56dvh, 77vw, 740px);
+  --rod:min(29dvh, 47vw, 355px);
+  position:fixed; inset:0; width:100%; height:100%; height:100dvh;
+  max-width:none; max-height:none; padding:0; margin:0; border:0; overflow:hidden;
+  color:#ffebbf; background:#180c2e; user-select:none; -webkit-user-select:none; touch-action:none;
+  font-family:var(--font-serif); isolation:isolate;
+}
+.storybook:not([open]) { display:none }
+.storybook::backdrop { background:transparent }
+.storybook button { color:inherit; -webkit-tap-highlight-color:transparent }
+.storybook button:focus-visible { outline:1px dashed #ffe5ac; outline-offset:6px; border-radius:50% }
+.story-landscape, #spellDust { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.story-landscape {
+  filter:url("#violetNight");
+  background:linear-gradient(0deg,rgba(0,10,17,.67),transparent 28%,transparent 85%,rgba(0,7,14,.24)),
+    var(--lake) center / 100% 100% no-repeat;
+  animation:lake-arrive 2s cubic-bezier(.18,.6,.2,1) both;
+}
+.story-tools {
+  position:absolute; z-index:5; left:0; top:max(env(safe-area-inset-top), 3.8vh);
+  padding:0 max(4vw,22px); width:100%; display:flex; justify-content:space-between; align-items:center;
+  color:#fff1d7; font:14px var(--font-sans); text-shadow:0 1px 7px #0b0313;
+}
+.story-tools button { display:flex; align-items:center; justify-content:center; background:#15092780; backdrop-filter:blur(10px); height:44px; border-radius:50%; transition:background .25s,color .25s }
+#storySound { width:44px; border:1px solid #eed09966 }
+#storySound[aria-pressed=true] .tone-off, #storySound[aria-pressed=false] .tone-on { display:none }
+.story-tools .story-skip { background:transparent; backdrop-filter:none; text-shadow:0 0 5px #020508,0 0 16px #020508; padding:0 6px; gap:10px; letter-spacing:.06em }
+.story-skip span { font-size:21px; line-height:1; transition:transform .25s }
+.story-tools button:hover { color:white }
+.story-skip:hover span { transform:translateX(4px) }
+.story-name {
+  position:absolute; top:12.2%; left:50%; transform:translate(-50%,-50%);
+  text-align:center; color:#ffe8b4; text-shadow:0 1px 12px #1d0f2e;
+  animation:spell-appear 1s ease-out both;
+}
+.story-name h1 {
+  display:flex; align-items:center; justify-content:center; white-space:nowrap;
+  font-weight:600; font-size:clamp(34px,min(8.1dvh,10.6vw),100px); line-height:1.15;
+  letter-spacing:.13em; background:linear-gradient(#fff8e1 22%,#ffe7b1 64%,#d99d5b);
+  background-clip:text; -webkit-background-clip:text; color:transparent; text-shadow:none;
+}
+.story-name h1 svg { flex:none; width:1.57em; height:.52em; color:#e6bf79; margin-right:.35em }
+.story-name h1 svg:last-child { transform:scaleX(-1); margin:0 0 0 .22em }
+.story-name p {
+  font:clamp(10px,1.48dvh,19px)/1.1 Georgia,serif; letter-spacing:.52em; text-indent:.52em;
+  text-transform:uppercase; margin-top:1.45vh; color:#f6d598;
+}
+.spell-stage {
+  position:absolute; left:50%; top:50.6%; width:calc(var(--glass) * 2 / 3); height:var(--glass);
+  transform:translate(-50%,-50%);
+}
+#storyGlass, #storyGlass img { display:block; width:100%; height:100%; position:absolute; inset:0 }
+#storyGlass {
+  border-radius:50%; animation:float-in 1.35s cubic-bezier(.18,.75,.26,1) both, hoverglass 5s ease-in-out 1.35s infinite;
+  -webkit-tap-highlight-color:transparent;
+}
+#storyGlass::before {
+  content:""; position:absolute; inset:0 -28%; border-radius:50%;
+  background:radial-gradient(ellipse closest-side,rgba(255,195,210,.31),rgba(179,121,255,.24) 58%,transparent 97%);
+}
+#storyGlass img { filter:url("#violetNight") drop-shadow(0 16px 17px #0009); pointer-events:none }
+#storyGlass::after {
+  content:""; position:absolute; top:5%; left:44%; width:12%; aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(#fff,#e2adff50 22%,transparent 70%); mix-blend-mode:screen;
+  animation:gem-fire 3.7s infinite ease-in-out;
+}
+.glass-light,.spirit {
+  position:absolute; width:65%; height:65%; left:17.5%; top:15.5%; pointer-events:none;
+  border-radius:50%;
+}
+.glass-light {
+  background:
+    radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(251,209,255,var(--magic,0)),transparent 49%),
+    radial-gradient(ellipse at 48% 50%,#aa54ef47,transparent 65%),linear-gradient(140deg,#9657dc35,transparent 41%,#c18dff2b);
+  box-shadow:inset 0 0 35px #d7a7ff2e;
+}
+.spirit { color:#ffdd95; filter:drop-shadow(0 0 6px #ffaa4e88); overflow:visible }
+.constellation { animation:gem-fire 4s ease-in-out infinite }
+.open-eyes,.sleep-eyes,.smile { transform-box:fill-box; transform-origin:center; transition:transform .42s,opacity .25s }
+.open-eyes,.is-awake .sleep-eyes { opacity:0; transform:scaleY(.01) }
+.is-awake .open-eyes { opacity:1; transform:scaleY(1); transition-delay:.15s }
+.is-awake .smile { transform:scale(1.45,2.2) }
+.spell-guide {
+  position:absolute; width:55%; height:auto; top:43%; left:72%;
+  color:#ffeabc; opacity:.86; filter:drop-shadow(1px 1px 3px #000a); transition:opacity .3s;
+}
+.spell-guide path:first-child { animation:spell-path 2.5s linear infinite }
+.wand {
+  --angle:-48deg;
+  position:absolute; z-index:3; top:64%; left:132%; height:var(--rod); width:calc(var(--rod) / 3);
+  transform:translate(-50%,-16%) translate3d(var(--x,0px),var(--y,0px),0) rotate(var(--angle));
+  transform-origin:50% 16%; transition:transform .55s cubic-bezier(.2,.8,.23,1.15);
+  cursor:grab; touch-action:none; -webkit-touch-callout:none;
+}
+.wand-art, .wand-art img { display:block; width:100%; height:100%; pointer-events:none }
+.wand-art { transform-origin:50% 16%; animation:wand-idle 3.4s ease-in-out infinite; filter:drop-shadow(0 5px 6px #000d) }
+.wand-art::before,.wand-art::after {
+  content:""; position:absolute; top:16%; left:50%; transform:translate(-50%,-50%); width:260%; aspect-ratio:1; border-radius:50%;
+  pointer-events:none; background:radial-gradient(#ffffd8,#ffce68b0 9%,#f3b75646 24%,transparent 65%);
+}
+.wand-art img { position:relative }
+.wand-art::after { width:112%; mix-blend-mode:screen; animation:gem-fire 1.65s ease-in-out infinite }
+.wand:hover .wand-art,.is-dragging .wand-art { animation:none; filter:drop-shadow(0 0 10px #ffbe53bb) }
+.is-dragging .wand, .is-dragging { cursor:grabbing; transition:none }
+.is-dragging .spell-guide,.is-awake .spell-guide { opacity:0 }
+.story-hint {
+  position:absolute; left:50%; top:88.6%; transform:translate(-50%,-50%); width:max-content; max-width:100%;
+  display:flex; align-items:center; gap:1.15em; color:#ffedc6; line-height:1.6;
+  font-size:clamp(17px,min(2.65dvh,4.6vw),28px); font-weight:600; letter-spacing:.14em;
+  text-shadow:0 0 8px #13061f,0 1px 3px #190b26,0 2px 14px #190b26; pointer-events:none;
+}
+.story-hint::before { content:""; position:absolute; z-index:-1; inset:-80% -20%; background:radial-gradient(ellipse,#1a0d2ccc,transparent 70%) }
+.story-hint svg { width:.62em; height:.86em; color:#fada9b }
+.story-hint svg:last-child { margin-left:-.14em }
+#spellDust { z-index:4 }
+.is-awake .wand { opacity:0; transition:opacity .36s .15s,transform .35s ease-out }
+.is-awake #storyGlass { animation:ignite 1.5s ease-in both }
+.is-awake .glass-light { animation:illumination 1.5s both }
+.is-awake .story-tools,.is-awake .story-name { animation:spell-away .5s ease both }
+.storybook.is-opening { animation:spell-away .58s ease-in both }
+@keyframes lake-arrive { from { transform:scale(1.06); opacity:.35 } }
+@keyframes float-in { from { opacity:0; transform:translateY(9%) scale(.86) } }
+@keyframes hoverglass { 50% { transform:translateY(-1.35%) } }
+@keyframes spell-appear { from { opacity:0 } }
+@keyframes spell-away { to { opacity:0 } }
+@keyframes wand-idle { 50% { transform:translate(5%,-2.5%) rotate(6deg) } }
+@keyframes gem-fire { 0%,100% { opacity:.53 } 50% { opacity:1 } }
+@keyframes spell-path { to { stroke-dashoffset:-36 } }
+@keyframes ignite {
+  0% { transform:scale(1) }
+  30% { transform:scale(1.08); filter:drop-shadow(0 0 25px #ffcf7aa8) }
+  64% { transform:scale(1.12); filter:drop-shadow(0 0 40px #d5aaff99) }
+  100% { transform:scale(3.65); filter:none }
+}
+@keyframes illumination {
+  30%,65% { background-color:#b471e661; box-shadow:inset 0 0 58px #ffe69c,0 0 60px #c28bffaa }
+  100% { background-color:#30164c }
+}
+@media (max-aspect-ratio:1/1) {
+  .storybook { --glass:min(54dvh,95vw); --rod:min(23dvh,43vw,260px) }
+  .story-name { top:16.8% }
+  .story-name h1 { font-size:min(11vw,7.2dvh) }
+  .story-name h1 svg { width:.92em }
+  .story-tools { top:max(env(safe-area-inset-top),14px); padding:0 16px; font-size:13px }
+  .story-tools .story-skip { gap:5px; padding-inline:11px }
+  .spell-stage { top:48.5% }
+  .wand { --angle:-50deg; left:78%; top:98% }
+  .spell-guide { left:57%; top:63%; width:47%; transform:rotate(43deg); transform-origin:0 0 }
+  .story-hint { top:89.5%; font-size:clamp(15px,4.5vw,22px) }
+}
+@media (max-aspect-ratio:1/1) and (min-aspect-ratio: 11/20) {
+  .storybook { --glass:47dvh; --rod:20dvh }
+  .wand { left:min(99%,calc(50% + 18vw)); top:92% }
+  .spell-guide { transform:rotate(25deg); width:min(54%, 27vw) }
+}
+@media (max-height:490px) and (orientation:landscape) {
+  .story-tools { top:8px; font-size:12px }
+  .story-name p { display:none }
+  .story-name h1 { font-size:8.6dvh }
+  .story-hint { font-size:15px }
+  .storybook { --rod:33dvh }
+}
+
+.story-tools button[hidden] { display:none }
+.story-skip { margin-left:auto }
+.storybook:not(.keyboard-nav) .wand:focus-visible { outline:none }
+@media(max-aspect-ratio:1/1) { .spell-guide { color:#ffe7ab; opacity:.93 } }
+
+/* A ripple meets the crystal just above the waterline. */
+@media (min-aspect-ratio: 101/100) {
+  .spell-stage::before,.spell-stage::after {
+    content:""; pointer-events:none; position:absolute; left:17%; width:66%; top:99.3%; height:5%;
+    border:1px solid #efc4ffa1; border-radius:50%; box-shadow:0 0 6px #d29eff75;
+    animation:lake-ripple 4.8s ease-out infinite;
+  }
+  .spell-stage::after { animation-delay:-2.4s }
+  .is-awake .spell-stage::before,.is-awake .spell-stage::after { display:none }
+}
+@keyframes lake-ripple {
+  from { opacity:0; transform:scale(.09) }
+  15% { opacity:.85 }
+  to { opacity:0; transform:scale(1.32) }
+}
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio:6/5) {
+  .wand { left:118%; top:68%; --angle:-37deg }
+  .spell-guide { transform-origin:0 0; transform:rotate(17deg); width:48% }
+}
+@media (aspect-ratio:1/1) {
+  .wand { left:99%; top:92%; --angle:-50deg }
+  .spell-guide { transform:rotate(22deg) }
+}
+@supports not (height: 100dvh) {
+  .storybook { --glass:min(53vh,86vw); --rod:min(26vh,38vw) }
+  .story-name h1 { font-size:min(7vh,10vw) }
+  .story-hint { font-size:min(3vh,4.8vw) }
+}
