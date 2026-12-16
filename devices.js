@@ -117,9 +117,16 @@ window.installMirrorDevices = function ({show, whisper, askColor, fill}) {
     if (!text?.trim()) { status.textContent='没听清，可以再说一遍，或者直接打字。';return; }
     mic.close(); fill(text.trim());
   }
-  function failed(id) {
+  function failed(id, event) {
     if (id!==session) return;
-    stopMic(); status.textContent='这次没能完成听写。请检查麦克风权限，或改用打字。';
+    stopMic();
+    // 浏览器识别的错误码各有含义：国内 Chrome 连不上识别服务时报 network，不是权限问题。
+    const code = event && event.error;
+    status.textContent = code==='network' ? '连不上浏览器的语音识别服务（国内网络常见）。可以直接打字，或在 iPhone 的 Safari 里再试。'
+      : code==='not-allowed'||code==='service-not-allowed' ? '麦克风权限没有打开。在浏览器设置里允许后重试，或直接打字。'
+      : code==='audio-capture' ? '没有找到可用的麦克风，可以直接打字。'
+      : code==='no-speech' ? '没听到声音，靠近一点再说一遍，或直接打字。'
+      : '这次没能完成听写。可以再说一遍，或直接打字。';
   }
   async function localRecord(id) {
     const sound=await media.getUserMedia({audio:{channelCount:1,echoCancellation:true},video:false});
@@ -150,7 +157,7 @@ window.installMirrorDevices = function ({show, whisper, askColor, fill}) {
     const recognizer=speech=new Recognition();
     recognizer.lang='zh-CN'; recognizer.continuous=false; recognizer.interimResults=false;
     recognizer.onresult=event=>finish(id,event.results[0][0].transcript);
-    recognizer.onerror=()=>failed(id);
+    recognizer.onerror=event=>failed(id,event);
     recognizer.onend=()=>finish(id,'');
     recognizer.start(); timer=setTimeout(()=>recognizer.stop(),15000);
     record.disabled=false; record.textContent='说完了'; status.textContent='我在听…';

@@ -80,15 +80,19 @@
     sound.setAttribute('aria-pressed','false');
     sound.title='朗读回答';
   }
+  function pickVoice() {
+    const list = aloud.getVoices();
+    return list.find(v=>v.localService && /^zh[-_]CN/i.test(v.lang)) ||
+      list.find(v=>v.localService && /^zh/i.test(v.lang)) ||
+      list.find(v=>/^zh/i.test(v.lang)) || null;
+  }
   function speak(text) {
     silence();
     stage.classList.add('speaking');
     chattering = setTimeout(() => stage.classList.remove('speaking'),Math.min(6000,Math.max(1300,text.length*96)));
     if (!speaking || document.hidden || byId('storybook').open) return;
-    const list = aloud.getVoices();
-    const voice = list.find(v=>v.localService && /^zh[-_]CN/i.test(v.lang)) ||
-      list.find(v=>v.localService && /^zh/i.test(v.lang));
-    if (!voice) { mute(); announce('没有找到本机中文声音，可以先读文字。'); return; }
+    const voice = pickVoice();
+    if (!voice) { announce('朗读的声音还没准备好，先读文字；声音就绪后会接着读。'); return; }
     const line = new SpeechSynthesisUtterance(text);
     line.voice=voice; line.lang=voice.lang; line.rate=persona==='sharp'?1.1:1;
     line.pitch=persona==='praise'?1.15:1;
@@ -105,7 +109,18 @@
     aloud.speak(line);
   }
   if (!aloud || !window.SpeechSynthesisUtterance) sound.hidden=true;
-  else aloud.getVoices();
+  else {
+    aloud.getVoices();
+    // 声音列表在部分浏览器里是异步加载的；加载好后若仍开着朗读，就把当前回答读出来。
+    if (aloud.addEventListener) aloud.addEventListener('voiceschanged',() => {
+      if (speaking && !lastSpeech && !pending && !document.hidden && !byId('storybook').open) speak(answer.textContent);
+    });
+  }
+  // iOS Safari 只允许在用户手势里发起第一次朗读：发送前先同步"解锁"（无声）。
+  function primeSpeech() {
+    if (!speaking || !aloud || document.hidden) return;
+    try { const warm = new SpeechSynthesisUtterance(' '); warm.volume = 0; aloud.speak(warm); } catch (_) {}
+  }
   sound.addEventListener('click',()=>{
     announce('');
     if (speaking) return mute();
@@ -181,7 +196,7 @@
   async function ask(raw, localOnly=false) {
     const text=raw.trim().slice(0,240);
     if (!text) { input.focus(); return; }
-    cancel(false); silence(); announce(''); flip(false);
+    cancel(false); silence(); announce(''); flip(false); primeSpeech();
     if (document.activeElement===input && matchMedia('(max-width:760px)').matches) input.blur();
     byId('demoVideo').pause();
     const controller = new AbortController();
@@ -235,10 +250,11 @@
     selectPersona(next);
     receive(prompt,{reply:starter[next].replace('\n',''),choices:next==='sharp'?['讲个冷笑话','给我打个分','来猜谜']:next==='praise'?['夸夸我','我有点累','明天答辩穿什么？']:starters,mood:next==='sharp'?'wink':next==='praise'?'joy':'calm'},'本地');
   }));
-  function show(box) { cancel(); silence(); byId('demoVideo').pause(); box.showModal(); }
+  function show(box) { cancel(); silence(); byId('demoVideo').pause(); if (typeof box.showModal==='function') box.showModal(); else box.setAttribute('open',''); }
+  function hide(box) { if (typeof box.close==='function') box.close(); else box.removeAttribute('open'); }
   document.querySelectorAll('.play-box').forEach(dialog=>{
-    dialog.querySelector('.dismiss').addEventListener('click',()=>dialog.close());
-    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+    dialog.querySelector('.dismiss').addEventListener('click',()=>hide(dialog));
+    dialog.addEventListener('click',e=>{if(e.target===dialog)hide(dialog);});
   });
   byId('memories').addEventListener('click',()=>{
     const past=byId('past'); past.replaceChildren();
@@ -255,12 +271,12 @@
   });
   byId('clearTurns').addEventListener('click',()=>{
     cancel(false); silence(); announce(''); input.value=''; script.reset();
-    messages.length=turns.length=0; byId('past').replaceChildren(); memory.close();
+    messages.length=turns.length=0; byId('past').replaceChildren(); hide(memory);
     selectPersona('gentle'); flip(false); start();
   });
   function switchMode(next) {
     cancel(false); messages.length=0; script.reset(); cloud=next;
-    byId('modeDialog').close(); mode.classList.toggle('live',cloud);
+    hide(byId('modeDialog')); mode.classList.toggle('live',cloud);
     mode.querySelector('span').textContent=cloud?'AI 自由聊':'本地剧本';
     start();
     if (cloud) suggest(['我有点累','夸夸我','明天答辩穿什么？']);
