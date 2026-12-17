@@ -26,7 +26,7 @@
     effectsButton.disabled = systemMotion.matches;
     effectsButton.title = systemMotion.matches ? '已遵循系统的减少动态效果设置' : '切换页面动态效果';
     if (!motion) {
-      stage.style.removeProperty('--rx'); stage.style.removeProperty('--ry');
+      if (stage) { stage.style.removeProperty('--rx'); stage.style.removeProperty('--ry'); }
     }
     updateAnimation();
   }
@@ -43,9 +43,9 @@
   var width = 0, height = 0, particles = [], frame = 0, last = 0;
   var heroVisible = true;
   var prologue = document.getElementById('storybook');
-  new MutationObserver(updateAnimation).observe(prologue, {attributes:true,attributeFilter:['open']});
+  if (prologue) new MutationObserver(updateAnimation).observe(prologue, {attributes:true,attributeFilter:['open']});
   function resize() {
-    if (!ctx) return;
+    if (!ctx || !hero) return;
     width = hero.clientWidth; height = hero.clientHeight;
     var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
@@ -72,10 +72,10 @@
   function updateAnimation() {
     if (frame) { window.cancelAnimationFrame(frame); frame = 0; }
     last = 0;
-    if (ctx && motion && heroVisible && !document.hidden && !prologue.open) frame = window.requestAnimationFrame(draw);
+    if (ctx && motion && heroVisible && (!prologue || !prologue.open) && !document.hidden) frame = window.requestAnimationFrame(draw);
     else if (ctx) ctx.clearRect(0, 0, width, height);
   }
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (entries) {
+  if (hero && 'IntersectionObserver' in window) new IntersectionObserver(function (entries) {
     heroVisible = entries[0].isIntersecting; updateAnimation();
   }).observe(hero);
   document.addEventListener('visibilitychange', updateAnimation);
@@ -84,7 +84,7 @@
   applyMotion();
 
   var pointerFrame = 0;
-  hero.addEventListener('pointermove', function (event) {
+  if (hero) hero.addEventListener('pointermove', function (event) {
     if (!motion || !finePointer.matches || pointerFrame) return;
     pointerFrame = window.requestAnimationFrame(function () {
       pointerFrame = 0;
@@ -93,13 +93,13 @@
       hero.style.setProperty('--light-y', (event.clientY - box.top) + 'px');
     });
   }, { passive: true });
-  stage.addEventListener('pointermove', function (event) {
+  if (stage) stage.addEventListener('pointermove', function (event) {
     if (!motion || !finePointer.matches) return;
     var box = stage.getBoundingClientRect();
     stage.style.setProperty('--ry', ((event.clientX - box.left) / box.width - .5) * 8 + 'deg');
     stage.style.setProperty('--rx', -((event.clientY - box.top) / box.height - .5) * 6 + 'deg');
   }, { passive: true });
-  stage.addEventListener('pointerleave', function () { stage.style.setProperty('--ry', '0deg'); stage.style.setProperty('--rx', '0deg'); });
+  if (stage) stage.addEventListener('pointerleave', function () { stage.style.setProperty('--ry', '0deg'); stage.style.setProperty('--rx', '0deg'); });
 
   // Keep earlier shared links reachable, including the nested timeline and changelog.
   function openLinkedEntry() {

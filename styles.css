@@ -98,7 +98,7 @@ strong { font-weight: 600; color: var(--text); }
   border-bottom: 1px solid transparent;
   transition: background-color .3s, border-color .3s;
 }
-.nav.is-scrolled, .nav.is-open {
+.nav, .nav.is-scrolled, .nav.is-open {
   background: rgba(18, 9, 32, .82);
   -webkit-backdrop-filter: saturate(150%) blur(14px);
   backdrop-filter: saturate(150%) blur(14px);
@@ -524,3 +524,6 @@ strong { font-weight: 600; color: var(--text); }
 @media(max-width:800px) {
  .product-path,.weather-story-grid { grid-template-columns:1fr; gap:26px; }
 }
+
+/* 页面直接从实拍开始：首节留出固定导航的高度 */
+#demo.section-first { padding-top: calc(var(--nav-h) + clamp(28px, 5vw, 56px)); }
