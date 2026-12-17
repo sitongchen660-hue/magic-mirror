@@ -57,6 +57,70 @@
 </svg>
 
 
+<dialog class="storybook" id="storybook" aria-labelledby="storyTitle" aria-describedby="storyDescription">
+  <div class="story-landscape" aria-hidden="true"></div>
+  <div class="story-tools">
+    <button id="storySound" type="button" aria-pressed="true" aria-label="开场音效">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" aria-hidden="true">
+        <path d="M3 10h3l5-5v14l-5-5H3Z" stroke-linejoin="round"/>
+        <path class="tone-on" d="M15 8.5Q18 12 15 15.5M18 5Q24 12 18 19"/>
+        <path class="tone-off" d="m16 10 5 5m0-5-5 5"/>
+      </svg>
+    </button>
+    <button class="story-skip" id="storySkip" type="button">跳过序幕<span aria-hidden="true">⟶</span></button>
+  </div>
+  <header class="story-name">
+    <h1 id="storyTitle">
+      <svg aria-hidden="true"><use href="#sprig"/></svg>魔镜魔镜<svg aria-hidden="true"><use href="#sprig"/></svg>
+    </h1>
+    <p lang="en">Magic Mirror</p>
+  </header>
+  <div class="spell-stage">
+    <button type="button" id="storyGlass" aria-label="轻触镜面，唤醒魔镜">
+      <img src="assets/looking-glass.webp" width="780" height="1170" draggable="false" fetchpriority="high" alt="">
+      <span class="glass-light"></span>
+      <svg class="spirit" viewBox="0 0 200 260" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round">
+        <g class="constellation" stroke-width=".6">
+          <ellipse cx="100" cy="130" rx="93" ry="124" stroke-dasharray="1 7" opacity=".55"/>
+          <path d="M31 72Q100-27 169 72M33 192Q100 290 167 192" opacity=".45"/>
+          <path d="M50 55Q100 111 150 55M66 66Q100 81 134 66" opacity=".8"/>
+          <g stroke="none" fill="currentColor">
+            <circle cx="50" cy="55" r="2"/><circle cx="150" cy="55" r="2"/>
+            <circle cx="67" cy="69" r="1.8"/><circle cx="133" cy="69" r="1.8"/>
+            <circle cx="100" cy="42" r="2"/><circle cx="100" cy="105" r="1.4"/>
+            <use href="#glint" x="86" y="57" width="28" height="44"/>
+            <use href="#glint" x="95" y="203" width="10" height="16"/>
+            <use href="#glint" x="30" y="153" width="8" height="12"/>
+            <use href="#glint" x="162" y="153" width="8" height="12"/>
+          </g>
+        </g>
+        <g class="sleep-eyes" stroke-width="2.4">
+          <path d="M42 126q15 17 36 2m80-2q-15 17-36 2"/>
+          <path d="m47 131-6 3m13-1-4 5m11-4-1 5m93-8 6 3m-13-1 4 5m-11-4 1 5" stroke-width="1.5"/>
+        </g>
+        <g class="open-eyes">
+          <path d="M41 130q16-22 38-1q-20 16-38 1M159 130q-16-22-38-1q20 16 38 1" stroke-width="2"/>
+          <g fill="currentColor"><circle cx="61" cy="129" r="7.5"/><circle cx="139" cy="129" r="7.5"/></g>
+          <g stroke="none" fill="#301244"><circle cx="63" cy="127" r="2.6"/><circle cx="141" cy="127" r="2.6"/></g>
+        </g>
+        <path class="smile" d="M89 167Q100 174 111 167" stroke-width="2"/>
+      </svg>
+    </button>
+    <svg class="spell-guide" aria-hidden="true" viewBox="0 0 200 110" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M194 104C138 51 61 139 10 13" stroke-dasharray="2 7" stroke-width="1.6"/>
+      <path d="M8 31L9 10L25 22" stroke-width="1.7"/>
+    </svg>
+    <button class="wand" id="storyEnter" type="button" aria-label="拖动魔法棒到镜面，或点按唤醒魔镜" aria-describedby="storyDescription" autofocus>
+      <span class="wand-art"><img src="assets/wand.svg" width="100" height="300" draggable="false" alt=""></span>
+    </button>
+  </div>
+  <div class="story-hint">
+    <svg aria-hidden="true"><use href="#glint"/></svg>
+    <p id="storyDescription" role="status">拖动魔法棒，唤醒魔镜</p>
+    <svg aria-hidden="true"><use href="#glint"/></svg>
+  </div>
+  <canvas id="spellDust" aria-hidden="true"></canvas>
+</dialog>
 <div class="reading-track" aria-hidden="true"><div id="readingProgress"></div></div>
 <a class="skip" href="#main">跳到正文</a>
 <header class="nav" id="nav">
@@ -68,6 +132,7 @@
       <a href="#process">Vibe Coding 手记</a>
       <a href="#about">关于我</a>
     </nav>
+    <button type="button" class="story-replay" id="storyReplay" data-replay><img src="assets/wand.svg" width="12" height="36" alt="">重玩序幕</button>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks">
       <span class="sr-only">打开菜单</span>
       <span class="nav-toggle-bars" aria-hidden="true"><i></i><i></i></span>
@@ -75,7 +140,7 @@
   </div>
 </header>
 <main id="main">
-  <h1 class="sr-only">魔镜魔镜 · 陈思彤的 Vibe Coding 作品</h1>
+  <h1 class="sr-only" tabindex="-1">魔镜魔镜 · 陈思彤的 Vibe Coding 作品</h1>
 <span id="top"></span>
   <section class="section section-first" id="demo" aria-labelledby="demo-title">
     <div class="container">
@@ -781,7 +846,7 @@
 <footer class="footer">
   <div class="container footer-inner">
     <p>© 2026 陈思彤 · 魔镜魔镜　<a href="#credits">来源与分工</a></p>
-    <div><button id="effectsToggle" type="button" aria-pressed="true">动效开</button></div>
+    <div><button id="effectsToggle" type="button" aria-pressed="true">动效开</button><button class="story-replay" data-replay type="button">重玩序幕</button></div>
   </div>
 </footer>
 <dialog class="lightbox" id="lightbox" aria-label="图片查看器">
@@ -793,6 +858,7 @@
 <script src="commits.js" defer></script>
 <script src="app.js" defer></script>
 <script src="experience.js" defer></script>
+<script src="storybook.js" defer></script>
 <script src="journal.js" defer></script>
 </body>
 </html>

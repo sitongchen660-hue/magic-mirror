@@ -256,7 +256,7 @@
         try { history.replaceState(history.state, '', '#top'); } catch (_) {}
       }
       window.scrollTo({top:0,behavior:'instant'});
-      document.querySelector('.hero h1').focus({preventScroll:true});
+      (document.querySelector('main h1') || document.getElementById('demo-title'))?.focus({preventScroll:true});
     } else if (opener) opener.focus({preventScroll:true});
     opening = false;
   });
